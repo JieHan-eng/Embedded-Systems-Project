@@ -65,7 +65,6 @@ class motor{
     }
 };
 
- //test
 int main() {
     motor buggy();
     buggy.forward(500);
