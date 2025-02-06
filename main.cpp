@@ -18,6 +18,9 @@ class motor{
         // Initialise the motors to be in bipolar mode
         mode_right = 1;
         mode_left = 1;
+
+        // set enable pin
+        enable = 1;
     }
 
     void forward(int seconds){
@@ -64,8 +67,10 @@ class motor{
         PWM_left.write(0.50f);
     }
 };
-// Testing 123
+
 int main() {
     motor buggy(D8, D7, D3, D4, D1, D5, D2);
-    buggy.forward(500);
+    while(1){
+    buggy.forward(5000);
+    }
 }
