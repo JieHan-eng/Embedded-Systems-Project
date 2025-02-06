@@ -49,11 +49,11 @@ class motor{
 
     private:
     // right motor characteristics
-    PWMout PWM_right;
+    PwmOut PWM_right;
     DigitalOut mode_right, direction_right;
 
     // left motor characteristics
-    PWMout PWM_left;
+    PwmOut PWM_left;
     DigitalOut mode_left, direction_left;
 
     // Enable pin
@@ -66,6 +66,6 @@ class motor{
 };
 
 int main() {
-    motor buggy();
+    motor buggy(D8, D7, D3, D4, D1, D5, D2);
     buggy.forward(500);
 }
