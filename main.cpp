@@ -49,32 +49,36 @@ class motor{
 
     void forward(int seconds){ // moving forwards member function
         // Set duty to 20%, so motors go forwards
-        PWM_right.write(0.2f);
+        PWM_right.write(0.8f);
         PWM_left.write(0.2f);
         wait_ms(seconds);
+        stop();
     } 
 
     void reverse(int seconds){ // moving backwards member function
         // Set duty to 80%, so motors go backwards
-        PWM_right.write(0.8f);
+        PWM_right.write(0.2f);
         PWM_left.write(0.8f);
         wait_ms(seconds);
+        stop();
     } 
 
     void turn_left(int seconds){ //point turn member function
         //set duty cycle of left motor to 20%, going forwards
-        PWM_left.write(0.20f);
+        PWM_left.write(0.2f);
         // set duty cycle of right motor to 80%, going backwards
-        PWM_right.write(0.80f);
+        PWM_right.write(0.20f);
         wait_ms(seconds);
+        stop();
     }
 
     void turn_right(int seconds){ //point turn member function
         //set duty cycle of left motor to 80%, going backwards
-        PWM_left.write(0.8f);
+        PWM_left.write(0.80f);
         // set duty cycle of right motor to 20%, going forwards
-        PWM_right.write(0.20f);
+        PWM_right.write(0.80f);
         wait_ms(seconds);
+        stop();
     }
 
     void right_motor(float duty_cycle){ // member function to control right motor using potentiometer
@@ -221,6 +225,7 @@ int main() {
             clear_flag = false;
             buggy.stop();
         }
+        // insert encoder code here
         lcd.locate(0, 0);
         lcd.printf("Encoderrrrrrrrr");
         // switch states depending on which intteruptin joystick
@@ -234,15 +239,45 @@ int main() {
             clear_flag = false;
             buggy.stop();
         }
+        // buggy moving in a square forwards
         wait(2);
-        buggy.forward(5000);
-        buggy.turn_right(1000);
-        buggy.forward(5000);
-        buggy.turn_right(1000);
-        buggy.forward(5000);
-        buggy.turn_right(1000);
-        buggy.forward(5000);
-        buggy.turn_right(1000);
+        buggy.forward(300);
+        wait(1);
+        buggy.turn_right(230); // 90 degree turn
+        wait(1);
+        buggy.forward(300);
+        wait(1);
+        buggy.turn_right(230); // 90 degree turn 
+        wait(1);
+        buggy.forward(300);
+        wait(1);
+        buggy.turn_right(230); // 90 degree turn
+        wait(1);
+        buggy.forward(300);
+        wait(1);
+        buggy.turn_right(420); // 180 degree turn to change direction
+        wait(1);
+        // buggy moves in a square in other direction
+        buggy.forward(300);
+        wait(1);
+        buggy.turn_left(230); // 90 degree turn
+        wait(1);
+        buggy.forward(300);
+        wait(1);
+        buggy.turn_left(230); // 90 degree turn 
+        wait(1);
+        buggy.forward(300);
+        wait(1);
+        buggy.turn_left(230); // 90 degree turn
+        wait(1);
+        buggy.forward(300);
+        wait(1);
+        buggy.turn_left(230); // 90 degree turn
+        wait(1);
+
+        // switch states depending on which intteruptin joystick
+        up.fall(&upISR); // displaying duty cycle
+        down.rise(&downISR); // display encoder readings
         break;
 
         default :
