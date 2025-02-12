@@ -35,8 +35,8 @@ class motor{
     motor(PinName right_direction, PinName right_mode, PinName right_PWM, PinName left_direction, PinName left_mode, PinName left_PWM, PinName enable_pin): 
     direction_right(right_direction), mode_right(right_mode), PWM_right(right_PWM), direction_left(left_direction), mode_left(left_mode), PWM_left(left_PWM), enable(enable_pin){
         // Initialise the period to 0.001 seconds
-        PWM_right.period(0.001f);
-        PWM_left.period(0.001f);
+        PWM_right.period(0.00005f);
+        PWM_left.period(0.00005f);
         // Initialise the motors to be in bipolar mode
         mode_right = 1;
         mode_left = 1;
@@ -85,11 +85,10 @@ class motor{
     PWM_left.write(duty_cycle);
     }
 
-    void stop(int seconds){
+    void stop(){
         // Set duty cycle to 50%, supplying no power to the motors and letting it slow down until it stops
         PWM_right.write(0.5f);
         PWM_left.write(0.5f);
-        wait(seconds); // cut off power to both motors for a period of time
     }
 
     protected:
@@ -166,7 +165,7 @@ int main() {
     SamplingPotentiometer rightHand(A1, 3.3, 100); // Right potentiometer
 
     // declare buggy object
-    motor buggy(D8, D7, D3, D1, D4, D5, D2);
+    motor buggy(PB_2, PC_5, PC_8, PC_12, PC_10, PC_9, PC_11);
 
     // declare variables
     const int value = 1;
@@ -185,6 +184,7 @@ int main() {
         if (clear_flag == true){
             lcd.cls();
             clear_flag = false;
+            buggy.stop();
         }
         // display the period
         lcd.locate(0, 0);
@@ -219,6 +219,7 @@ int main() {
         if (clear_flag == true){
             lcd.cls();
             clear_flag = false;
+            buggy.stop();
         }
         lcd.locate(0, 0);
         lcd.printf("Encoderrrrrrrrr");
@@ -231,12 +232,17 @@ int main() {
         if (clear_flag == true){
             lcd.cls();
             clear_flag = false;
+            buggy.stop();
         }
-        lcd.locate(0, 0);
-        lcd.printf("Im moving in a square");
-        // switch states depending on which intteruptin joystick
-        up.fall(&upISR); // displaying duty cycle
-        down.fall(&downISR); // displaying encoder readings
+        wait(2);
+        buggy.forward(5000);
+        buggy.turn_right(1000);
+        buggy.forward(5000);
+        buggy.turn_right(1000);
+        buggy.forward(5000);
+        buggy.turn_right(1000);
+        buggy.forward(5000);
+        buggy.turn_right(1000);
         break;
 
         default :
