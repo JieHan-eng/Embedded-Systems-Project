@@ -1,5 +1,33 @@
-
 #include "mbed.h" 
+#include "C12832.h"                      //Imports the library for the LCD screen
+
+C12832 lcd(D11, D13, D12, D7, D10); //Creates an LCD Object from the LCD library 
+
+// declare the state machine
+typedef enum{duty_cycle, encoder_reading, square_movement} ProgramState;
+ProgramState state = duty_cycle; // initialise the state machine to first display duty cycle
+
+// flag for clearing screen
+volatile bool clear_flag = true;
+
+//  buggy moves in square when centre button is pressed
+void centreISR(){
+        clear_flag = true;
+        state = square_movement;
+}
+
+
+// display encoder readings when down button is pressed
+void downISR(){
+        clear_flag = true;
+        state = encoder_reading;
+}
+
+// display the duty cycle when up button is pressed
+void upISR(){
+        clear_flag = true;
+        state = duty_cycle;
+}
 
 class motor{
     public:
@@ -49,6 +77,14 @@ class motor{
         wait_ms(seconds);
     }
 
+    void right_motor(float duty_cycle){ // member function to control right motor using potentiometer
+    PWM_right.write(duty_cycle);
+    }
+
+    void left_motor(float duty_cycle){ // member function to control left motor using potentiometer
+    PWM_left.write(duty_cycle);
+    }
+
     void stop(int seconds){
         // Set duty cycle to 50%, supplying no power to the motors and letting it slow down until it stops
         PWM_right.write(0.5f);
@@ -72,15 +108,139 @@ class motor{
 
 };
 
+class Potentiometer{                                 //Begin Potentiometer class definition
+private:                                            //Private data member declaration
+    AnalogIn inputSignal;                           //Declaration of AnalogIn object
+    float VDD, currentSampleNorm, currentSampleVolts; //Float variables to speficy the value of VDD and most recent samples
+
+public:                                             // Public declarations
+    Potentiometer(PinName pin, float v) : inputSignal(pin), VDD(v) {}   //Constructor - user provided pin name assigned to AnalogIn...
+                                                                        //VDD is also provided to determine maximum measurable voltage
+    float amplitudeVolts(void)                      //Public member function to measure the amplitude in volts
+    {
+        return (inputSignal.read()*VDD);            //Scales the 0.0-1.0 value by VDD to read the input in volts
+    }
+    
+    float amplitudeNorm(void)                       //Public member function to measure the normalised amplitude
+    {
+        return inputSignal.read();                  //Returns the ADC value normalised to range 0.0 - 1.0
+    }
+    
+    void sample(void)                               //Public member function to sample an analogue voltage
+    {
+        currentSampleNorm = inputSignal.read();       //Stores the current ADC value to the class's data member for normalised values (0.0 - 1.0)
+        currentSampleVolts = currentSampleNorm * VDD; //Converts the normalised value to the equivalent voltage (0.0 - 3.3 V) and stores this information
+    }
+    
+    float getCurrentSampleVolts(void)               //Public member function to return the most recent sample from the potentiometer (in volts)
+    {
+        return currentSampleVolts;                  //Return the contents of the data member currentSampleVolts
+    }
+    
+    float getCurrentSampleNorm(void)                //Public member function to return the most recent sample from the potentiometer (normalised)
+    {
+        return currentSampleNorm;                   //Return the contents of the data member currentSampleNorm  
+    }
+
+};
+
+class SamplingPotentiometer : public Potentiometer {
+private:
+ float samplingFrequency, samplingPeriod;
+ Ticker sampler;
+public:
+    SamplingPotentiometer(PinName p, float v, float fs) : Potentiometer(p, v), samplingFrequency(fs) {
+    samplingPeriod = 1.0f / samplingFrequency; // Calculate the period from the frequency
+    sampler.attach(callback(this, &Potentiometer::sample), samplingPeriod);
+    }
+};
+
 int main() {
-    motor buggy(D8, D7, D3, D1, D4, D5, D2); // create object of buggy for the motor class
-    buggy.stop(2);
-    buggy.forward(2000);
-    buggy.stop(4);
-    buggy.reverse(2000);
-    buggy.stop(4);
-    buggy.turn_left(2000);
-    buggy.stop(4);
-    buggy.turn_right(2000);
-    buggy.stop(4);
+    // declare interruptins for the joystick button
+    InterruptIn centre(D4);
+    InterruptIn up(A2);
+    InterruptIn down(A3);
+
+    // declare potentiometer objects
+    SamplingPotentiometer leftHand(A0, 3.3, 100); // Left potentiometer
+    SamplingPotentiometer rightHand(A1, 3.3, 100); // Right potentiometer
+
+    // declare buggy object
+    motor buggy(D8, D7, D3, D1, D4, D5, D2);
+
+    // declare variables
+    const int value = 1;
+    float left_duty, right_duty;
+    float left_value, right_value;
+
+    // Initialise the left and right duty cycle to 0
+    left_duty = 0;
+    right_duty = 0;
+
+
+    while(1){
+        switch (state){
+        // state to read potentiometer values and displaying duty cycle
+        case (duty_cycle) : 
+        if (clear_flag == true){
+            lcd.cls();
+            clear_flag = false;
+        }
+        // display the period
+        lcd.locate(0, 0);
+        lcd.printf("Period: 0.5s   0.5s");
+
+        // read voltage value of potentiometer
+        left_value = leftHand.getCurrentSampleVolts();
+        right_value = rightHand.getCurrentSampleVolts();
+
+        // multiply voltage value to find duty cycle
+        left_duty = value*leftHand.getCurrentSampleNorm();
+        right_duty = value*rightHand.getCurrentSampleNorm();
+
+        // control the motor speeds using potentiometer
+        buggy.left_motor(left_duty);
+        buggy.right_motor(right_duty);
+
+        // display duty cycle
+        lcd.locate(0, 10);
+        lcd.printf("Duty Cycle: %1.2f   %1.2f", left_duty, right_duty);
+
+        //display voltage of potentiometer
+        lcd.locate(0, 20);
+        lcd.printf("Voltage: %1.2f   %1.2f", left_value, right_value);
+        // switch states depending on which intteruptin joystick
+        down.fall(&downISR); // displaying encoder reading values
+        centre.rise(&centreISR); // buggy moves in a square
+        break;
+
+        // state to read encode values
+        case (encoder_reading) :
+        if (clear_flag == true){
+            lcd.cls();
+            clear_flag = false;
+        }
+        lcd.locate(0, 0);
+        lcd.printf("Encoderrrrrrrrr");
+        // switch states depending on which intteruptin joystick
+        up.fall(&upISR); // displaying duty cycle
+        centre.rise(&centreISR); // buggy moves in a square
+        break;
+
+        case (square_movement) :
+        if (clear_flag == true){
+            lcd.cls();
+            clear_flag = false;
+        }
+        lcd.locate(0, 0);
+        lcd.printf("Im moving in a square");
+        // switch states depending on which intteruptin joystick
+        up.fall(&upISR); // displaying duty cycle
+        down.fall(&downISR); // displaying encoder readings
+        break;
+
+        default :
+            state = duty_cycle;
+        }
+    }
 }
