@@ -26,7 +26,11 @@ class Encoder {
 
             velocityTicker.attach(callback(this, &Encoder::updateVelocity), dt);
         }
-    
+        
+        void reset(void) {
+            currCountA = 0;
+            currCountB = 0;
+        }
         void ISRincrementA() {
             currCountA++;
         }

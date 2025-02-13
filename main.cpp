@@ -57,7 +57,7 @@ int main() {
 
     // Create encoder object
     Encoder encoder_left(PA_13, PA_14);
-    Encoder encoder_right(PA_12, PB_12);
+    Encoder encoder_right(PA_12, PB_15);
 
     while(1){
         switch (state){
@@ -102,6 +102,8 @@ int main() {
             lcd.cls();
             clear_flag = false;
             buggy.stop();
+            encoder_left.reset();
+            encoder_right.reset();
         }
         // insert encoder code here
         lcd.locate(0, 0);
@@ -119,38 +121,38 @@ int main() {
         }
         // buggy moving in a square forwards
         wait(2);
-        buggy.forward(300);
+        buggy.forward(600);
         wait(1);
-        buggy.turn_right(230); // 90 degree turn
+        buggy.turn_right(280); // 90 degree turn
         wait(1);
-        buggy.forward(300);
+        buggy.forward(600);
         wait(1);
-        buggy.turn_right(230); // 90 degree turn 
+        buggy.turn_right(280); // 90 degree turn 
         wait(1);
-        buggy.forward(300);
+        buggy.forward(600);
         wait(1);
-        buggy.turn_right(230); // 90 degree turn
+        buggy.turn_right(280); // 90 degree turn
         wait(1);
-        buggy.forward(300);
+        buggy.forward(600);
         wait(1);
-        buggy.turn_right(420); // 180 degree turn to change direction
+        buggy.turn_right(500); // 180 degree turn to change direction
         wait(1);
         // buggy moves in a square in other direction
-        buggy.forward(300);
+        buggy.forward(600);
         wait(1);
-        buggy.turn_left(230); // 90 degree turn
+        buggy.turn_left(280); // 90 degree turn
         wait(1);
-        buggy.forward(300);
+        buggy.forward(600);
         wait(1);
-        buggy.turn_left(230); // 90 degree turn 
+        buggy.turn_left(280); // 90 degree turn 
         wait(1);
-        buggy.forward(300);
+        buggy.forward(600);
         wait(1);
-        buggy.turn_left(230); // 90 degree turn
+        buggy.turn_left(280); // 90 degree turn
         wait(1);
-        buggy.forward(300);
+        buggy.forward(600);
         wait(1);
-        buggy.turn_left(230); // 90 degree turn
+        buggy.turn_left(280); // 90 degree turn
         wait(1);
 
         // switch states depending on which intteruptin joystick
