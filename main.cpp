@@ -2,6 +2,8 @@
 #include "C12832.h"                      //Imports the library for the LCD screen
 #include "potentiometer.h" 
 #include "motorcontrol.h"
+#include "encoder.h"
+
 
 C12832 lcd(D11, D13, D12, D7, D10); //Creates an LCD Object from the LCD library 
 
@@ -53,6 +55,9 @@ int main() {
     left_duty = 0;
     right_duty = 0;
 
+    // Create encoder object
+    Encoder encoder_left(PA_13, PA_14);
+    Encoder encoder_right(PA_12, PB_12);
 
     while(1){
         switch (state){
@@ -65,7 +70,7 @@ int main() {
         }
         // display the period
         lcd.locate(0, 0);
-        lcd.printf("Period: 0.5s   0.5s");
+        lcd.printf("Period: 0.00005s   0.00005s");
 
         // read voltage value of potentiometer
         left_value = leftHand.getCurrentSampleVolts();
@@ -100,7 +105,7 @@ int main() {
         }
         // insert encoder code here
         lcd.locate(0, 0);
-        lcd.printf("Encoderrrrrrrrr");
+        lcd.printf("Pulse: %d   %d", encoder_left.getPulseA(), encoder_right.getPulseA());
         // switch states depending on which intteruptin joystick
         up.fall(&upISR); // displaying duty cycle
         centre.rise(&centreISR); // buggy moves in a square

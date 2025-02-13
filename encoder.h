@@ -2,7 +2,7 @@
 #define ENCODER_H
 
 #include "mbed.h"
-#include <math.h>
+#define M_PI 3.1415926536
 
 class Encoder {
     private:
@@ -10,14 +10,14 @@ class Encoder {
         InterruptIn pulseB;
         volatile int currCountA, currCountB;
         volatile int prevCountA, prevCountB;
-        float dt = 0.0005f;
+        float dt;
         Ticker velocityTicker;
         volatile float velocityA;
     
     public:
         Encoder(PinName pulsePinA, PinName pulsePinB) 
             : pulseA(pulsePinA), pulseB(pulsePinB), velocityA(0.0f) {
-            
+            dt = 0.00005f;
             currCountA = 0;
             prevCountA = 0;
     
@@ -54,7 +54,7 @@ class Encoder {
         }
     
         float getRPM() {
-            return velocityA * (60 / (2 * PI));
+            return velocityA * (60 / (2 * M_PI));
         }
     };
 

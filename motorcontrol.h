@@ -14,9 +14,9 @@ class motor{
         // Initialise the motors to be in bipolar mode
         mode_right = 1;
         mode_left = 1;
-        //set direction of motors
-        direction_left = 1;
+        // set direction
         direction_right = 1;
+        direction_left = 1;
         // set enable pin
         enable = 1;
     }
