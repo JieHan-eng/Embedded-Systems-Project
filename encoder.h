@@ -4,64 +4,58 @@
 #include "mbed.h"
 #include <math.h>
 
-class Encoder{
+class Encoder {
+    private:
+        InterruptIn pulseA;
+        InterruptIn pulseB;
+        volatile int currCountA, currCountB;
+        volatile int prevCountA, prevCountB;
+        float dt = 0.0005f;
+        Ticker velocityTicker;
+        volatile float velocityA;
+    
+    public:
+        Encoder(PinName pulsePinA, PinName pulsePinB) 
+            : pulseA(pulsePinA), pulseB(pulsePinB), velocityA(0.0f) {
+            
+            currCountA = 0;
+            prevCountA = 0;
+    
+            pulseA.rise(callback(this, &Encoder::ISRincrementA));
+            pulseB.rise(callback(this, &Encoder::ISRincrementB));
 
-    private: 
-    InterruptIn pulseA;
-    InterruptIn pulseB;
-    int currCountA; 
-    int currCountB;
-    int prevCountA;
-    int prevCountB;
-    float dt = 0.0005f;
-    Timeout timeout; 
+            velocityTicker.attach(callback(this, &Encoder::updateVelocity), dt);
+        }
+    
+        void ISRincrementA() {
+            currCountA++;
+        }
+    
+        void ISRincrementB() {
+            currCountB++;
+        }
+    
+        int getPulseA() {
+            return 2 * currCountA;
+        }
 
-    public: 
-    Encoder(PinName pulsePinA, PinName pulsePinB, int Acount, int Bcount) 
-    : pulseA(pulsePinA), pulseB(pulsePinB), currcountA(Acount), currcountB(Bcount){
-
-       pulseA.rise(callback(this, &Encoder::ISRincrementA));
-       pulseB.rise(callback(this, &Encoder::ISRincrementB));
-       currCountA = 0;
-       currCountB = 0;
-       prevCountA = 0;
-       prevCountB = 0;
-    }
-
-    void ISRincrementA(void){
-        currCountA++;
-        
-    }
-
-    void ISRincrementB(void){
-        currCountB++;
-    }
-
-    void currentCount(void){
-        currCountA = getPulseA();
-        currCountB = getPulseB();
-    }
-
-    int getPulseA(void){
-        return 2*currCountA;
-    }
-
-    int getPulseB(void){
-        return 2*currCountB;
-    }
-
-    float calcVelocity(void){
-        prevCountA = getPulseA();
-        timeout.attach(callback(this, &Encoder::currentCount), dt);
-        float velocity = (currCountA - prevCountA) / dt;
-
-        return velocity;
-    }
-
-    float getRPM(void){
-        return calcVelocity()* (60/(2*M_PI));
-    }
-
-}
+        int getPulseB() {
+            return 2 * currCountB;
+        }
+    
+        float getVelocity() {
+            return velocityA;
+        }
+    
+        void updateVelocity() {
+            int count = getPulseA();
+            velocityA = (count - prevCountA) / dt;
+            prevCountA = count;
+        }
+    
+        float getRPM() {
+            return velocityA * (60 / (2 * PI));
+        }
+    };
 
 #endif
