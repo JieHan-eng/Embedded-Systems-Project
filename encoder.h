@@ -25,19 +25,27 @@ class Encoder {
             pulseB.rise(callback(this, &Encoder::ISRincrementB));
 
             velocityTicker.attach(callback(this, &Encoder::updateVelocity), dt);
-        }
+            }
         
         void reset(void) {
             currCountA = 0;
             currCountB = 0;
         }
         void ISRincrementA() {
-            currCountA++;
-        }
+    if (pulseB.read()) {  // If B is HIGH when A rises
+        currCountA--;  // Clockwise
+    } else {
+        currCountA++;  // Counterclockwise
+    }
+}
     
-        void ISRincrementB() {
-            currCountB++;
-        }
+      void ISRincrementB() {
+    if (pulseA.read()) {  // If A is HIGH when B rises
+        currCountB++;  // Counterclockwise
+    } else {
+        currCountB--;  // Clockwise
+    }
+}
     
         int getPulseA() {
             return 2 * currCountA;
