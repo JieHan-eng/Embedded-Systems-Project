@@ -65,9 +65,14 @@ class Encoder {
             prevCountA = count;
         }
     
-        float getRPM() {
-            return velocityA * (60 / (2 * M_PI));
+        float getMotorRPM() {
+            return velocityA * (60/256); // anglular speed
         }
+        float getWheelRPM(){
+            
+            return getMotorRPM() / 3;
     };
+
+        
 
 #endif
