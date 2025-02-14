@@ -1,3 +1,4 @@
+
 #include "mbed.h" 
 #include "C12832.h"                      //Imports the library for the LCD screen
 #include "potentiometer.h" 
@@ -109,7 +110,7 @@ int main() {
         lcd.locate(0, 0);
         lcd.printf("Pulse: %d   %d", encoder_left.getPulse(), encoder_right.getPulse());
         lcd.locate(0,16);
-        lcd.printf("RPM: %d    %d", encoder_left.getWheelRPM(), encoder_right.getWheelRPM());
+        lcd.printf("RPM: %.2f    %.2f", encoder_left.getWheelRPM(), encoder_right.getWheelRPM());
         // switch states depending on which intteruptin joystick
         up.fall(&upISR); // displaying duty cycle
         centre.rise(&centreISR); // buggy moves in a square

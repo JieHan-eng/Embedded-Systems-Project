@@ -28,8 +28,8 @@ class Encoder {
             currCountA = 0;
             prevCountA = 0;
     
-            pulseA.rise(callback(this, &Encoder::ISRincrement));
-            //pulseB.rise(callback(this, &Encoder::ISRincrementB));
+            //pulseA.rise(callback(this, &Encoder::ISRincrement));
+            pulseB.rise(callback(this, &Encoder::ISRincrement));
 
             velocityTicker.attach(callback(this, &Encoder::updateVelocity), dt);
             }
@@ -57,13 +57,13 @@ class Encoder {
     
     
         float getMotorRPM() {
-            return velocity * (60/256); // anglular speed
+            return velocity * (60.0f/256.0f); // anglular speed
         }
         float getWheelRPM(){
             
             return getMotorRPM() / 3;
     };
 
-        
+}; 
 
 #endif
