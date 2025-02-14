@@ -1,3 +1,4 @@
+
 #ifndef ENCODER_H
 #define ENCODER_H
 
@@ -12,17 +13,17 @@ class Encoder {
         volatile int prevCountA, prevCountB;
         float dt;
         Ticker velocityTicker;
-        volatile float velocityA;
+        volatile float velocity;
     
     public:
         Encoder(PinName pulsePinA, PinName pulsePinB) 
-            : pulseA(pulsePinA), pulseB(pulsePinB), velocityA(0.0f) {
+            : pulseA(pulsePinA), pulseB(pulsePinB), velocity(0.0f) {
             dt = 0.00005f;
             currCountA = 0;
             prevCountA = 0;
     
-            pulseA.rise(callback(this, &Encoder::ISRincrementA));
-            pulseB.rise(callback(this, &Encoder::ISRincrementB));
+            pulseA.rise(callback(this, &Encoder::ISRincrement));
+            //pulseB.rise(callback(this, &Encoder::ISRincrementB));
 
             velocityTicker.attach(callback(this, &Encoder::updateVelocity), dt);
             }
@@ -31,42 +32,31 @@ class Encoder {
             currCountA = 0;
             currCountB = 0;
         }
-        void ISRincrementA() {
-    if (pulseB.read()) {  // If B is HIGH when A rises
-        currCountA--;  // Clockwise
-    } else {
-        currCountA++;  // Counterclockwise
-    }
-}
-    
-      void ISRincrementB() {
+        void ISRincrement() {
     if (pulseA.read()) {  // If A is HIGH when B rises
-        currCountB++;  // Counterclockwise
+        currCountA++;  // clockwise
     } else {
-        currCountB--;  // Clockwise
+        currCountA--;  // counterclockwise
     }
 }
     
-        int getPulseA() {
-            return 2 * currCountA;
-        }
 
-        int getPulseB() {
-            return 2 * currCountB;
+        int getPulse() {
+            return 2 * currCountA;
         }
     
         float getVelocity() {
-            return velocityA;
+            return velocity;
         }
     
         void updateVelocity() {
-            int count = getPulseA();
-            velocityA = (count - prevCountA) / dt;
+            int count = getPulse();
+            velocity = (count - prevCountA) / dt;
             prevCountA = count;
         }
     
         float getMotorRPM() {
-            return velocityA * (60/256); // anglular speed
+            return velocity * (60/256); // anglular speed
         }
         float getWheelRPM(){
             
