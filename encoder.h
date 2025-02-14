@@ -14,6 +14,12 @@ class Encoder {
         float dt;
         Ticker velocityTicker;
         volatile float velocity;
+
+        void updateVelocity() {
+            int count = getPulse();
+            velocity = (count - prevCountA) / dt;
+            prevCountA = count;
+        }
     
     public:
         Encoder(PinName pulsePinA, PinName pulsePinB) 
@@ -49,11 +55,6 @@ class Encoder {
             return velocity;
         }
     
-        void updateVelocity() {
-            int count = getPulse();
-            velocity = (count - prevCountA) / dt;
-            prevCountA = count;
-        }
     
         float getMotorRPM() {
             return velocity * (60/256); // anglular speed
