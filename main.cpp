@@ -108,6 +108,8 @@ int main() {
         // insert encoder code here
         lcd.locate(0, 0);
         lcd.printf("Pulse: %d   %d", encoder_left.getPulseA(), encoder_right.getPulseA());
+       // lcd.locate(0,16);
+       // lcd.printf("RPM: %d
         // switch states depending on which intteruptin joystick
         up.fall(&upISR); // displaying duty cycle
         centre.rise(&centreISR); // buggy moves in a square
