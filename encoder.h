@@ -24,7 +24,7 @@ class Encoder {
     public:
         Encoder(PinName pulsePinA, PinName pulsePinB) 
             : pulseA(pulsePinA), pulseB(pulsePinB), velocity(0.0f) {
-            dt = 0.00005f;
+            dt = 0.01f;
             currCountA = 0;
             prevCountA = 0;
     
