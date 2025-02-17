@@ -1,4 +1,3 @@
-
 #ifndef ENCODER_H
 #define ENCODER_H
 
@@ -14,6 +13,7 @@ class Encoder {
         float dt;
         Ticker velocityTicker;
         volatile float velocity;
+        bool side;
 
         void updateVelocity() {
             int count = getPulse();
@@ -22,9 +22,9 @@ class Encoder {
         }
     
     public:
-        Encoder(PinName pulsePinA, PinName pulsePinB) 
-            : pulseA(pulsePinA), pulseB(pulsePinB), velocity(0.0f) {
-            dt = 0.01f;
+        Encoder(PinName pulsePinA, PinName pulsePinB, bool side_enc) 
+            : pulseA(pulsePinA), pulseB(pulsePinB), side(side_enc), velocity(0.0f) {
+            dt = 0.1f;
             currCountA = 0;
             prevCountA = 0;
     
@@ -34,16 +34,26 @@ class Encoder {
             velocityTicker.attach(callback(this, &Encoder::updateVelocity), dt);
             }
         
+
         void reset(void) {
             currCountA = 0;
             currCountB = 0;
         }
         void ISRincrement() {
-    if (pulseA.read()) {  // If A is HIGH when B rises
-        currCountA++;  // clockwise
-    } else {
-        currCountA--;  // counterclockwise
-    }
+            if (side) {
+                if (pulseA.read()) {  // If A is HIGH when B rises
+                    currCountA++;  // clockwise
+                } else {
+                    currCountA--;  // counterclockwise
+                }
+            }
+            else {
+                if (pulseA.read()) {  // If A is HIGH when B rises
+                    currCountA--;  // clockwise
+                } else {
+                    currCountA++;  // counterclockwise
+                }
+            }
 }
     
 
@@ -62,7 +72,9 @@ class Encoder {
         float getWheelRPM(){
             
             return getMotorRPM() / 3;
-    };
+
+        }
+
 
 }; 
 

@@ -44,11 +44,8 @@ int main() {
     SamplingPotentiometer leftHand(A0, 3.3, 100); // Left potentiometer
     SamplingPotentiometer rightHand(A1, 3.3, 100); // Right potentiometer
 
-    // declare buggy object
-    motor buggy(PB_2, PC_5, PC_8, PC_12, PC_10, PC_9, PC_11);
-
     // declare variables
-    const int value = 1;
+    const float value = 1.0f;
     float left_duty, right_duty;
     float left_value, right_value;
 
@@ -57,8 +54,12 @@ int main() {
     right_duty = 0;
 
     // Create encoder object
-    Encoder encoder_left(PA_13, PA_14);
-    Encoder encoder_right(PA_12, PB_15);
+    Encoder encoder_left(PA_13, PA_14, 0);
+    Encoder encoder_right(PA_12, PB_15, 1);
+
+    // declare buggy object
+    motor buggy(PB_2, PC_5, PC_8, PC_12, PC_10, PC_9, PC_11, encoder_right, encoder_left);
+    buggy.stop();
 
     while(1){
         switch (state){
@@ -100,17 +101,18 @@ int main() {
         // state to read encode values
         case (encoder_reading) :
         if (clear_flag == true){
-            lcd.cls();
             clear_flag = false;
             buggy.stop();
             encoder_left.reset();
             encoder_right.reset();
+            lcd.cls();
         }
+        wait_ms(50);
         // insert encoder code here
         lcd.locate(0, 0);
-        lcd.printf("Pulse: %d   %d", encoder_left.getPulse(), encoder_right.getPulse());
+        lcd.printf("Pulse: %+6d   %+6d", encoder_left.getPulse(), encoder_right.getPulse());
         lcd.locate(0,16);
-        lcd.printf("RPM: %.2f    %.2f", encoder_left.getWheelRPM(), encoder_right.getWheelRPM());
+        lcd.printf("RPM: %+3.f    %+3.f", encoder_left.getWheelRPM(), encoder_right.getWheelRPM());
         // switch states depending on which intteruptin joystick
         up.fall(&upISR); // displaying duty cycle
         centre.rise(&centreISR); // buggy moves in a square
@@ -122,41 +124,21 @@ int main() {
             clear_flag = false;
             buggy.stop();
         }
+
+
         // buggy moving in a square forwards
+        buggy.forward(600);
+        lcd.locate(0, 0);
+        lcd.printf("im moving forward");
         wait(2);
-        buggy.forward(600);
-        wait(1);
-        buggy.turn_right(300); // 90 degree turn
-        wait(1);
-        buggy.forward(600);
-        wait(1);
-        buggy.turn_right(300); // 90 degree turn 
-        wait(1);
-        buggy.forward(600);
-        wait(1);
-        buggy.turn_right(300); // 90 degree turn
-        wait(1);
-        buggy.forward(600);
-        wait(1);
-        buggy.turn_right(500); // 180 degree turn to change direction
-        wait(1);
-        // buggy moves in a square in other direction
-        buggy.forward(600);
-        wait(1);
-        buggy.turn_left(300); // 90 degree turn
-        wait(1);
-        buggy.forward(600);
-        wait(1);
-        buggy.turn_left(280); // 90 degree turn 
-        wait(1);
-        buggy.forward(600);
-        wait(1);
-        buggy.turn_left(280); // 90 degree turn
-        wait(1);
-        buggy.forward(600);
-        wait(1);
-        buggy.turn_left(280); // 90 degree turn
-        wait(1);
+        buggy.turn_left();
+        lcd.printf("im turning left");
+        wait(2);
+        buggy.turn_right();
+        lcd.printf("im turning right");
+        wait(2);
+
+        
 
         // switch states depending on which intteruptin joystick
         up.fall(&upISR); // displaying duty cycle
