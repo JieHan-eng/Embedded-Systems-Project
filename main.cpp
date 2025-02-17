@@ -123,15 +123,15 @@ int main() {
         wait(2);
         buggy.forward(600);
         wait(1);
-        buggy.turn_right(280); // 90 degree turn
+        buggy.turn_right(300); // 90 degree turn
         wait(1);
         buggy.forward(600);
         wait(1);
-        buggy.turn_right(280); // 90 degree turn 
+        buggy.turn_right(300); // 90 degree turn 
         wait(1);
         buggy.forward(600);
         wait(1);
-        buggy.turn_right(280); // 90 degree turn
+        buggy.turn_right(300); // 90 degree turn
         wait(1);
         buggy.forward(600);
         wait(1);
@@ -140,7 +140,7 @@ int main() {
         // buggy moves in a square in other direction
         buggy.forward(600);
         wait(1);
-        buggy.turn_left(280); // 90 degree turn
+        buggy.turn_left(300); // 90 degree turn
         wait(1);
         buggy.forward(600);
         wait(1);
