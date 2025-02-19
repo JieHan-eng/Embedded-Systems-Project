@@ -6,7 +6,7 @@
 
 class Encoder {
     private:
-        InterruptIn pulseA;
+        DigitalIn pulseA;
         InterruptIn pulseB;
         volatile int currCountA, currCountB;
         volatile int prevCountA, prevCountB;
@@ -14,6 +14,7 @@ class Encoder {
         Ticker velocityTicker;
         volatile float velocity;
         bool side;
+        volatile float dir;
 
         void updateVelocity() {
             int count = getPulse();
@@ -28,7 +29,6 @@ class Encoder {
             currCountA = 0;
             prevCountA = 0;
     
-            //pulseA.rise(callback(this, &Encoder::ISRincrement));
             pulseB.rise(callback(this, &Encoder::ISRincrement));
 
             velocityTicker.attach(callback(this, &Encoder::updateVelocity), dt);
@@ -43,15 +43,19 @@ class Encoder {
             if (side) {
                 if (pulseA.read()) {  // If A is HIGH when B rises
                     currCountA++;  // clockwise
+                    dir = 1;
                 } else {
                     currCountA--;  // counterclockwise
+                    dir = -1;
                 }
             }
             else {
                 if (pulseA.read()) {  // If A is HIGH when B rises
                     currCountA--;  // clockwise
+                    dir = -1;
                 } else {
                     currCountA++;  // counterclockwise
+                    dir = 1;
                 }
             }
 }
@@ -73,6 +77,10 @@ class Encoder {
             
             return getMotorRPM() / 3;
 
+        }
+
+        float direction(){
+            return dir;
         }
 
 

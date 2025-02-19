@@ -34,12 +34,12 @@ void upISR(){
         state = duty_cycle;
 }
 
-int main() {
-    // declare interruptins for the joystick button
-    InterruptIn centre(D4);
-    InterruptIn up(A2);
-    InterruptIn down(A3);
+// declare interruptins for the joystick button
+InterruptIn centre(D4);
+InterruptIn up(A2);
+InterruptIn down(A3);
 
+int main() {
     // declare potentiometer objects
     SamplingPotentiometer leftHand(A0, 3.3, 100); // Left potentiometer
     SamplingPotentiometer rightHand(A1, 3.3, 100); // Right potentiometer
@@ -53,12 +53,12 @@ int main() {
     left_duty = 0;
     right_duty = 0;
 
-    // Create encoder object
+    /* Create encoder object
     Encoder encoder_left(PA_13, PA_14, 0);
-    Encoder encoder_right(PA_12, PB_15, 1);
+    Encoder encoder_right(PA_12, PB_15, 1);*/
 
     // declare buggy object
-    motor buggy(PB_2, PC_5, PC_8, PC_12, PC_10, PC_9, PC_11, encoder_right, encoder_left);
+    motor buggy(PB_2, PC_5, PC_8, PC_12, PC_10, PC_9, PC_11, PA_12, PB_15, PA_13, PA_14);
     buggy.stop();
 
     while(1){
@@ -103,16 +103,15 @@ int main() {
         if (clear_flag == true){
             clear_flag = false;
             buggy.stop();
-            encoder_left.reset();
-            encoder_right.reset();
+            buggy.resetter();
             lcd.cls();
         }
         wait_ms(50);
         // insert encoder code here
         lcd.locate(0, 0);
-        lcd.printf("Pulse: %+6d   %+6d", encoder_left.getPulse(), encoder_right.getPulse());
+        lcd.printf("Pulse: %+6d   %+6d", buggy.Left_pulse(), buggy.Right_pulse());
         lcd.locate(0,16);
-        lcd.printf("RPM: %+3.f    %+3.f", encoder_left.getWheelRPM(), encoder_right.getWheelRPM());
+        lcd.printf("RPM: %+3.f    %+3.f", buggy.Left_RPM(), buggy.Right_RPM());
         // switch states depending on which intteruptin joystick
         up.fall(&upISR); // displaying duty cycle
         centre.rise(&centreISR); // buggy moves in a square
@@ -127,17 +126,27 @@ int main() {
 
 
         // buggy moving in a square forwards
-        buggy.forward(600);
-        lcd.locate(0, 0);
+        /*lcd.locate(0, 0);
         lcd.printf("im moving forward");
-        wait(2);
+        wait(2);*/
+        buggy.forward();
         buggy.turn_left();
-        lcd.printf("im turning left");
-        wait(2);
+        buggy.forward();
+        buggy.turn_left();
+        buggy.forward();
+        buggy.turn_left();
+        buggy.forward();
+        buggy.point_turn();
+        buggy.forward();
         buggy.turn_right();
-        lcd.printf("im turning right");
-        wait(2);
-
+        buggy.forward();
+        buggy.turn_right();
+        buggy.forward();
+        buggy.turn_right();
+        buggy.forward();
+        /*lcd.printf("im turning left");
+        wait(2);*/
+        
         
 
         // switch states depending on which intteruptin joystick
