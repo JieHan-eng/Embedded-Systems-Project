@@ -1,6 +1,6 @@
 
-#include "mbed.h" 
-#include "C12832.h"                      //Imports the library for the LCD screen
+#include "mbed.h"                      
+#include "C12832.h"            //Imports the library for the LCD screen
 #include "potentiometer.h" 
 #include "motorcontrol.h"
 #include "encoder.h"
@@ -53,26 +53,27 @@ int main() {
     left_duty = 0;
     right_duty = 0;
 
-    /* Create encoder object
+    //Create encoder object
     Encoder encoder_left(PA_13, PA_14, 0);
-    Encoder encoder_right(PA_12, PB_15, 1);*/
+    Encoder encoder_right(PA_12, PB_15, 1);
 
     // declare buggy object
-    motor buggy(PB_2, PC_5, PC_8, PC_12, PC_10, PC_9, PC_11, PA_12, PB_15, PA_13, PA_14);
-    buggy.stop();
+    motor buggy(PB_2, PC_5, PC_8, PC_12, PC_10, PC_9, PC_11, encoder_right, encoder_left);
+    buggy.right_motor(0.5f);
+    buggy.left_motor(0.5f);
 
     while(1){
         switch (state){
         // state to read potentiometer values and displaying duty cycle
         case (duty_cycle) : 
         if (clear_flag == true){
-            lcd.cls();
+            //lcd.cls();
             clear_flag = false;
             buggy.stop();
         }
         // display the period
         lcd.locate(0, 0);
-        lcd.printf("Period: 0.00005s   0.00005s");
+        lcd.printf("Period: 0.00005s   0.00005s\n");
 
         // read voltage value of potentiometer
         left_value = leftHand.getCurrentSampleVolts();
@@ -88,11 +89,11 @@ int main() {
 
         // display duty cycle
         lcd.locate(0, 10);
-        lcd.printf("Duty Cycle: %1.2f   %1.2f", left_duty, right_duty);
+        lcd.printf("Duty Cycle: %1.2f   %1.2f\n", left_duty, right_duty);
 
         //display voltage of potentiometer
         lcd.locate(0, 20);
-        lcd.printf("Voltage: %1.2f   %1.2f", left_value, right_value);
+        lcd.printf("Voltage: %1.2f   %1.2f\n", left_value, right_value);
         // switch states depending on which intteruptin joystick
         down.fall(&downISR); // displaying encoder reading values
         centre.rise(&centreISR); // buggy moves in a square
@@ -103,15 +104,17 @@ int main() {
         if (clear_flag == true){
             clear_flag = false;
             buggy.stop();
-            buggy.resetter();
+            encoder_left.reset();
+            encoder_right.reset();
+            //buggy.resetter();
             lcd.cls();
         }
-        wait_ms(50);
+        wait_us(50000);
         // insert encoder code here
         lcd.locate(0, 0);
-        lcd.printf("Pulse: %+6d   %+6d", buggy.Left_pulse(), buggy.Right_pulse());
+        lcd.printf("Pulse: %+6d   %+6d\n", encoder_left.getPulse(), encoder_right.getPulse());
         lcd.locate(0,16);
-        lcd.printf("RPM: %+3.f    %+3.f", buggy.Left_RPM(), buggy.Right_RPM());
+        lcd.printf("RPM: %+3.f    %+3.f\n", encoder_left.getWheelRPM(), encoder_right.getWheelRPM());
         // switch states depending on which intteruptin joystick
         up.fall(&upISR); // displaying duty cycle
         centre.rise(&centreISR); // buggy moves in a square
@@ -127,7 +130,7 @@ int main() {
 
         // buggy moving in a square forwards
         /*lcd.locate(0, 0);
-        lcd.printf("im moving forward");
+        printf("im moving forward");
         wait(2);*/
         buggy.forward();
         buggy.turn_left();
@@ -144,9 +147,9 @@ int main() {
         buggy.forward();
         buggy.turn_right();
         buggy.forward();
-        /*lcd.printf("im turning left");
+        /*printf("im turning left");
         wait(2);*/
-        
+        state = encoder_reading;
         
 
         // switch states depending on which intteruptin joystick

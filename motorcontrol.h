@@ -7,11 +7,11 @@
 class motor {
     public:
     // Constructor
-    motor(PinName right_direction, PinName right_mode, PinName right_PWM, PinName left_direction, PinName left_mode, PinName left_PWM, PinName enable_pin, PinName PulseA_right, PinName PulseB_right, PinName PulseA_left, PinName PulseB_left): 
-    direction_right(right_direction), mode_right(right_mode), PWM_right(right_PWM), direction_left(left_direction), mode_left(left_mode), PWM_left(left_PWM), enable(enable_pin), encoder_r(PulseA_right, PulseB_right, 1), encoder_l(PulseA_left, PulseB_left, 0){
+    motor(PinName right_direction, PinName right_mode, PinName right_PWM, PinName left_direction, PinName left_mode, PinName left_PWM, PinName enable_pin, Encoder& encode_right, Encoder& encode_left): 
+    direction_right(right_direction), mode_right(right_mode), PWM_right(right_PWM), direction_left(left_direction), mode_left(left_mode), PWM_left(left_PWM), enable(enable_pin), encoder_r(encode_right), encoder_l(encode_left){
         // Initialise the period to 0.001 seconds
-        PWM_right.period(0.00005f);
-        PWM_left.period(0.00005f);
+        PWM_right.period(0.00004f);
+        PWM_left.period(0.00004f);
         // Initialise the motors to be in bipolar mode
         mode_right = 1;
         mode_left = 1;
@@ -24,8 +24,8 @@ class motor {
 
     void forward(){ // moving forwards member function
         // Set duty to 20%, so motors go forwards
-        target_pulse_l = encoder_r.getPulse() + 1086;
-        target_pulse_r = encoder_l.getPulse() + 1086;
+        target_pulse_l = encoder_r.getPulse() + 800;
+        target_pulse_r = encoder_l.getPulse() + 800;
         while (encoder_r.getPulse() < target_pulse_l && encoder_l.getPulse() < target_pulse_r) {
             PWM_left.write(0.7f);
             PWM_right.write(0.7f);
@@ -37,12 +37,12 @@ class motor {
         // Set duty to 80%, so motors go backwards
         PWM_right.write(0.3f);
         PWM_left.write(0.3f);
-        wait_ms(seconds);
+        wait_us(seconds*1000);
         stop();
     } 
 
     void turn_left(){ //point turn member function
-        target_pulse_l = encoder_r.getPulse() + 700;
+        target_pulse_l = encoder_r.getPulse() + 600;
         while (encoder_r.getPulse() < target_pulse_l) {
             PWM_left.write(0.5f);
             PWM_right.write(0.7f);
@@ -51,7 +51,7 @@ class motor {
     }
 
     void turn_right(){ //point turn member function
-        target_pulse_r = encoder_l.getPulse() + 700;
+        target_pulse_r = encoder_l.getPulse() + 600;
         while (encoder_l.getPulse() < target_pulse_r) {
             PWM_left.write(0.7f);
             PWM_right.write(0.5f);
@@ -60,8 +60,8 @@ class motor {
     }
 
     void point_turn(){
-        target_pulse_l = encoder_r.getPulse() + 700;
-        target_pulse_r = encoder_l.getPulse() - 700;
+        target_pulse_l = encoder_r.getPulse() + 730;
+        target_pulse_r = encoder_l.getPulse() - 730;
         while (encoder_l.getPulse() > target_pulse_r && encoder_r.getPulse() < target_pulse_l){
             PWM_left.write(0.3f);
             PWM_right.write(0.7f);
@@ -89,7 +89,7 @@ class motor {
         PWM_right.write(0.5f);
     }
 
-    int Left_pulse(){
+    /*int Left_pulse(){
         return encoder_l.getPulse();
     }
 
@@ -108,7 +108,7 @@ class motor {
     void resetter(){
         encoder_l.reset();
         encoder_r.reset();
-    }
+    }*/
 
     protected:
 
@@ -124,8 +124,8 @@ class motor {
 
     // Enable pin
     DigitalOut enable;
-    Encoder encoder_r; 
-    Encoder encoder_l;
+    Encoder& encoder_r; 
+    Encoder& encoder_l;
     float e1, e2, corr1, corr2;
 };
 
