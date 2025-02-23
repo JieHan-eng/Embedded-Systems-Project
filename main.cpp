@@ -4,12 +4,12 @@
 #include "potentiometer.h" 
 #include "motorcontrol.h"
 #include "encoder.h"
-
+#include "sensorinput.h"
 
 C12832 lcd(D11, D13, D12, D7, D10); //Creates an LCD Object from the LCD library 
 
 // declare the state machine
-typedef enum{duty_cycle, encoder_reading, square_movement} ProgramState;
+/*typedef enum{duty_cycle, encoder_reading, square_movement} ProgramState;
 ProgramState state = duty_cycle; // initialise the state machine to first display duty cycle
 
 // flag for clearing screen
@@ -129,9 +129,6 @@ int main() {
 
 
         // buggy moving in a square forwards
-        /*lcd.locate(0, 0);
-        printf("im moving forward");
-        wait(2);*/
         buggy.forward();
         buggy.turn_left();
         buggy.forward();
@@ -147,8 +144,6 @@ int main() {
         buggy.forward();
         buggy.turn_right();
         buggy.forward();
-        /*printf("im turning left");
-        wait(2);*/
         state = encoder_reading;
         
 
@@ -161,4 +156,23 @@ int main() {
             state = duty_cycle;
         }
     }
+}*/
+int main() {
+    sensor s1(PC_4, 500);
+    sensor s2(PB_1, 500);
+    sensor s3(PC_2, 500);
+    sensor s4(PC_3, 500);
+    sensor s5(PC_5, 500);
+    lcd.cls();
+    while (1){
+        lcd.locate(0, 0);
+        lcd.printf("Sensor 1: %.2f\t", s1.getcurrentSample());
+        lcd.printf("Sensor 2: %.2f\t", s2.getcurrentSample());
+        lcd.printf("Sensor 3: %.2f\t", s3.getcurrentSample());
+        lcd.printf("Sensor 4: %.2f\t", s4.getcurrentSample());
+        lcd.printf("Sensor 5: %.2f\t", s5.getcurrentSample());
+
+        wait_ms(100);
+    }
+
 }

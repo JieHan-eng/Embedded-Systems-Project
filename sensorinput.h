@@ -4,44 +4,71 @@
 
 #include "mbed.h"
 
+class IR_LED {
+    private:
+        DigitalOut ir;
+        bool state;
+
+    public:
+        IR_LED(PinName ledPin) : ir(ledPin){
+            state = 0;
+        }
+
+        void on(void) {
+            ir = 1;
+            state = 1;
+        }
+
+        void off(void) {
+            ir = 0;
+            state = 0;
+        }
+};
+
 class sensor {
     private:
         AnalogIn s;
-        float samplingFrequency, VDD, currentsample;
-        Ticker sampler;
-        VDD = 5f;
-    
+        float samplingFrequency, VDD, currentSample, ambientSample;
+        static Ticker sampler;
+        static IR_LED* ir;
+        static sensor* Sensors[5];
+        static int count;
+
     public:
-        sensor(PinName sensor, float frequency) : s(sensor), samplingFrequency(frequency){
-            sampler.attach(callback(this, &sensor::sample), 1/samplingFrequency);
+        sensor(PinName sensor, float frequency, IR_LED& ir_control) : s(sensor), samplingFrequency(frequency){
+            ir = &ir_control;
+            VDD = 5;
+
+            if (count < 5) {
+                Sensors[count++] = this;
+            }
+
+            if (count == 1) {
+                sampler.attach(callback(&sensor::ambient), 1/(2*samplingFrequency));
+            }
         };
 
-        void sample(void) {
-            currentsample = s.read() * VDD;
-        }
+        static void ambient(void) {
+            ir->off();
+            for (int i = 0; i < count; i++) {
+                Sensors[i]->ambientSample = Sensors[i]->s.read();
+            }
 
+            ir->on();
+            for (int i = 0; i < count; i++) {
+                Sensors[i]->currentSample = (Sensors[i]->s.read() - Sensors[i]->ambientSample) * Sensors[i]->VDD;
+            }
+        }
+        
         float getcurrentSample(void) {
             return currentSample;
         }
 
-}
+};
 
-class IR_LED {
-    private:
-        DigitalOut ir;
-        float frequency;
-        Ticker sampler;
-        bool state = 0;
-
-    public:
-        IR_LED(PinName ledPin, float f) : ir(ledPin), frequency(f){
-            sampler.attach(callback(this, &IR_LED::toggle), 1/(2*frequency));
-        }
-
-        void toggle(void) {
-            state = !state;
-            ir = state;
-        }
-}
+Ticker sensor::sampler;
+IR_LED* sensor::ir = NULL;
+sensor* sensor::Sensors[5] = {NULL};
+int sensor::count = 0;
 
 #endif
