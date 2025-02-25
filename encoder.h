@@ -13,6 +13,7 @@ class Encoder {
         float dt;
         Ticker velocityTicker;
         volatile float velocity;
+        float radPerSec;
         bool side;
         volatile float dir;
 
@@ -68,6 +69,8 @@ class Encoder {
         float getVelocity() {
             return velocity;
         }
+
+        
     
     
         float getMotorRPM() {
@@ -77,6 +80,10 @@ class Encoder {
             
             return getMotorRPM() / 3;
 
+        }
+        float getLinearVelocity(){
+            radPerSec = getWheelRPM() * ((2*M_PI)/60);
+            return (radPerSec * 0.0375);
         }
 
         float direction(){
