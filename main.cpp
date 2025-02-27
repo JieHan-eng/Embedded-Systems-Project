@@ -48,7 +48,6 @@ Serial hm10(PA_11, PA_12);
 int main() {
     // declare variables for bluetooth connection
     char c;
-    DigitalOut led(LED2);
     hm10.baud(9600);
     // delcare sensors
     IR_LED irled(PB_12);
@@ -149,9 +148,9 @@ int main() {
         if(hm10.readable()){
             c = hm10.getc();
             if(c == 'A'){
-                led = 1;
+                greenLED.on();
             } else if(c == 'B'){
-                led = 0;
+                greenLED.off();
             }
         }
         down.rise(&downISR); // change sensors to test
