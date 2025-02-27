@@ -74,11 +74,11 @@ class Encoder {
     
     
         float getMotorRPM() {
-            return velocity * (60.0f/256.0f); // anglular speed
+            return velocity * (60.0f/512.0f); // anglular speed
         }
         float getWheelRPM(){
             
-            return getMotorRPM() / 3;
+            return getMotorRPM();
 
         }
         float getLinearVelocity(){

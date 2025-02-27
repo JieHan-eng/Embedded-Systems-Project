@@ -1,48 +1,68 @@
-
 #include "mbed.h"                      
 #include "C12832.h"            //Imports the library for the LCD screen
 #include "potentiometer.h" 
 #include "motorcontrol.h"
 #include "encoder.h"
 #include "sensorinput.h"
+#include "LED.h"
 
 C12832 lcd(D11, D13, D12, D7, D10); //Creates an LCD Object from the LCD library 
 
 // declare the state machine
-/*typedef enum{duty_cycle, encoder_reading, square_movement} ProgramState;
-ProgramState state = duty_cycle; // initialise the state machine to first display duty cycle
+typedef enum{encoder_reading, L1_sensor, L2_sensor, centre_sensor, R1_sensor, R2_sensor} ProgramState;
+ProgramState state = encoder_reading; // initialise the state machine to first display duty cycle
 
 // flag for clearing screen
 volatile bool clear_flag = true;
 
-//  buggy moves in square when centre button is pressed
-void centreISR(){
-        clear_flag = true;
-        state = square_movement;
+
+void downISR(){
+    clear_flag = true;
+    if (state == L1_sensor){
+        state = L2_sensor;
+    }else if (state == L2_sensor) {
+        state = centre_sensor;
+    }else if (state == centre_sensor) {
+        state = R1_sensor;
+    }else if (state == R1_sensor) {
+        state = R2_sensor;
+    }else{
+    state = L1_sensor;
+    }
 }
 
 
 // display encoder readings when down button is pressed
-void downISR(){
+void upISR(){
         clear_flag = true;
         state = encoder_reading;
 }
 
-// display the duty cycle when up button is pressed
-void upISR(){
-        clear_flag = true;
-        state = duty_cycle;
-}
 
-// declare interruptins for the joystick button
-InterruptIn centre(D4);
-InterruptIn up(A2);
-InterruptIn down(A3);
-
+// main code for TD2
 int main() {
+
+    // delcare sensors
+    IR_LED irled(PB_12);
+    // remember to change pins
+    sensor s1(PC_4, 500, irled); // L1 sensor
+    sensor s2(PB_1, 500, irled); // L2 sensor
+    sensor s3(PC_2, 500, irled); // centre sensor
+    sensor s4(PC_3, 500, irled); // R1 sensor
+    sensor s5(PC_5, 500, irled); // R2 sensor
+
+    // declare interruptins for the joystick button
+    InterruptIn centre(D4);
+    InterruptIn down(A3);
+    InterruptIn up(A2);
+
+
+    // declare LED
+    LED redLED(D5), blueLED(D8), greenLED(D9);
+
     // declare potentiometer objects
-    SamplingPotentiometer leftHand(A0, 3.3, 100); // Left potentiometer
-    SamplingPotentiometer rightHand(A1, 3.3, 100); // Right potentiometer
+    SamplingPotentiometer leftHand(A1, 3.3, 100); // Left potentiometer
+    SamplingPotentiometer rightHand(A0, 3.3, 100); // Right potentiometer
 
     // declare variables
     const float value = 1.0f;
@@ -55,25 +75,27 @@ int main() {
 
     //Create encoder object
     Encoder encoder_left(PA_13, PA_14, 0);
-    Encoder encoder_right(PA_12, PB_15, 1);
+    Encoder encoder_right(PB_2, PB_15, 1);
 
     // declare buggy object
-    motor buggy(PB_2, PC_5, PC_8, PC_12, PC_10, PC_9, PC_11, encoder_right, encoder_left);
+    motor buggy(PC_12, PC_8, PC_10, PC_9, PC_11, encoder_right, encoder_left);
     buggy.right_motor(0.5f);
     buggy.left_motor(0.5f);
 
     while(1){
         switch (state){
         // state to read potentiometer values and displaying duty cycle
-        case (duty_cycle) : 
+        case (encoder_reading) : 
         if (clear_flag == true){
-            //lcd.cls();
+            lcd.cls();
             clear_flag = false;
             buggy.stop();
+            encoder_left.reset();
+            encoder_right.reset();
+            blueLED.off();
+            greenLED.off();
+            redLED.off();
         }
-        // display the period
-        lcd.locate(0, 0);
-        lcd.printf("Period: 0.00005s   0.00005s\n");
 
         // read voltage value of potentiometer
         left_value = leftHand.getCurrentSampleVolts();
@@ -87,82 +109,171 @@ int main() {
         buggy.left_motor(left_duty);
         buggy.right_motor(right_duty);
 
-        // display duty cycle
-        lcd.locate(0, 10);
-        lcd.printf("Duty Cycle: %1.2f   %1.2f\n", left_duty, right_duty);
-
-        //display voltage of potentiometer
-        lcd.locate(0, 20);
-        lcd.printf("Voltage: %1.2f   %1.2f\n", left_value, right_value);
-        // switch states depending on which intteruptin joystick
-        down.fall(&downISR); // displaying encoder reading values
-        centre.rise(&centreISR); // buggy moves in a square
-        break;
-
-        // state to read encode values
-        case (encoder_reading) :
-        if (clear_flag == true){
-            clear_flag = false;
-            buggy.stop();
-            encoder_left.reset();
-            encoder_right.reset();
-            //buggy.resetter();
-            lcd.cls();
-        }
-        wait_us(50000);
         // insert encoder code here
         lcd.locate(0, 0);
         lcd.printf("Pulse: %+6d   %+6d\n", encoder_left.getPulse(), encoder_right.getPulse());
-        lcd.locate(0,16);
-        lcd.printf("RPM: %+3.f    %+3.f\n", encoder_left.getWheelRPM(), encoder_right.getWheelRPM());
+
+        lcd.locate(0, 10);
+        lcd.printf("Duty Cycle: %1.2f   %1.2f\n", left_duty, right_duty);
+
+        lcd.locate(0,20);
+        lcd.printf("Velocity: %+.2f    %+.2f\n", encoder_left.getLinearVelocity(), encoder_right.getLinearVelocity());
+
+
         // switch states depending on which intteruptin joystick
-        up.fall(&upISR); // displaying duty cycle
-        centre.rise(&centreISR); // buggy moves in a square
+        down.rise(&downISR); // test sensors
         break;
 
-        case (square_movement) :
+
+        case (L1_sensor) :
         if (clear_flag == true){
             lcd.cls();
             clear_flag = false;
             buggy.stop();
+            blueLED.off();
+            greenLED.off();
+            redLED.off();
+
+        }
+        if (s1.getcurrentSample() <= 1){
+            blueLED.off();
+            greenLED.off();
+            redLED.on();  // red led for white line
+        }else {
+            redLED.off();
+            greenLED.off();
+            blueLED.on(); // blue led for black track
+        }
+        lcd.locate(0,0);
+        lcd.printf("testing first sensor");
+        // switch states 
+        down.rise(&downISR); // change sensors to test
+        up.rise(&upISR); // go back to encoder mode
+        break;
+
+        case (L2_sensor) :
+        if (clear_flag == true){
+            lcd.cls();
+            clear_flag = false;
+            buggy.stop();
+            blueLED.off();
+            greenLED.off();
+            redLED.off();
+        }
+        if (s2.getcurrentSample() <= 1){
+            blueLED.off();
+            greenLED.off();
+            redLED.on();  // red led for white line
+        }else {
+            redLED.off();
+            greenLED.off();
+            blueLED.on(); // blue led for black track
+        }
+        lcd.locate(0,0);
+        lcd.printf("testing second sensor");
+        // switch states 
+        down.rise(&downISR); // change sensors to test
+        up.rise(&upISR); // go back to encoder mode
+        break;
+
+        case (centre_sensor) :
+        if (clear_flag == true){
+            lcd.cls();
+            clear_flag = false;
+            buggy.stop();
+            blueLED.off();
+            greenLED.off();
+            redLED.off();
         }
 
+        if (s3.getcurrentSample() <= 1){
+            blueLED.off();
+            greenLED.off();
+            redLED.on();  // red led for white line
+        }else {
+            redLED.off();
+            greenLED.off();
+            blueLED.on(); // blue led for black track
+        }
 
-        // buggy moving in a square forwards
-        buggy.forward();
-        buggy.turn_left();
-        buggy.forward();
-        buggy.turn_left();
-        buggy.forward();
-        buggy.turn_left();
-        buggy.forward();
-        buggy.point_turn();
-        buggy.forward();
-        buggy.turn_right();
-        buggy.forward();
-        buggy.turn_right();
-        buggy.forward();
-        buggy.turn_right();
-        buggy.forward();
-        state = encoder_reading;
-        
+        lcd.locate(0,0);
+        lcd.printf("testing third sensor");
 
-        // switch states depending on which intteruptin joystick
-        up.fall(&upISR); // displaying duty cycle
-        down.rise(&downISR); // display encoder readings
+        // switch states 
+        down.rise(&downISR); // change sensors to test
+        up.rise(&upISR); // go back to encoder mode
+        break;
+
+        case (R1_sensor) :
+        if (clear_flag == true){
+            lcd.cls();
+            clear_flag = false;
+            buggy.stop();
+            blueLED.off();
+            greenLED.off();
+            redLED.off();
+        }
+
+        if (s4.getcurrentSample() <= 1){
+            blueLED.off();
+            greenLED.off();
+            redLED.on();  // red led for white line
+        }else {
+            redLED.off();
+            greenLED.off();
+            blueLED.on(); // blue led for black track
+        }
+        lcd.locate(0,0);
+        lcd.printf("testing left middle sensor");
+
+        // switch states 
+        down.rise(&downISR); // change sensors to test
+        up.rise(&upISR); // go back to encoder mode
+        break;
+
+        case (R2_sensor) :
+        if (clear_flag == true){
+            lcd.cls();
+            clear_flag = false;
+            buggy.stop();
+            blueLED.off();
+            greenLED.off();
+            redLED.off();
+        }
+
+        if (s5.getcurrentSample() <= 1){
+            blueLED.off();
+            greenLED.off();
+            redLED.on();  // red led for white line
+        }else {
+            redLED.off();
+            greenLED.off();
+            blueLED.on(); // blue led for black track
+        }
+
+        lcd.locate(0,0);
+        lcd.printf("testing right middle sensor");
+
+        // switch states 
+        down.rise(&downISR); // change sensors to test
+        up.rise(&upISR); // go back to encoder mode
         break;
 
         default :
-            state = duty_cycle;
+            state = encoder_reading;
         }
     }
-}*/
+}
+
+/*
+// testing sensor input
 int main() {
-    sensor s1(PC_4, 500);
-    sensor s2(PB_1, 500);
-    sensor s3(PC_2, 500);
-    sensor s4(PC_3, 500);
-    sensor s5(PC_5, 500);
+    IR_LED irled(PB_12);
+    sensor s1(PC_4, 500,irled);
+    sensor s2(PB_1, 500,irled);
+    sensor s3(PC_2, 500,irled);
+    sensor s4(PC_3, 500,irled);
+    sensor s5(PC_5, 500,irled);
     lcd.cls();
     while (1){
         lcd.locate(0, 0);
@@ -176,3 +287,4 @@ int main() {
     }
 
 }
+*/

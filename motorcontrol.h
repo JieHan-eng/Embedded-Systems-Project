@@ -7,17 +7,14 @@
 class motor {
     public:
     // Constructor
-    motor(PinName right_direction, PinName right_mode, PinName right_PWM, PinName left_direction, PinName left_mode, PinName left_PWM, PinName enable_pin, Encoder& encode_right, Encoder& encode_left): 
-    direction_right(right_direction), mode_right(right_mode), PWM_right(right_PWM), direction_left(left_direction), mode_left(left_mode), PWM_left(left_PWM), enable(enable_pin), encoder_r(encode_right), encoder_l(encode_left){
+    motor(PinName right_mode, PinName right_PWM, PinName left_mode, PinName left_PWM, PinName enable_pin, Encoder& encode_right, Encoder& encode_left): 
+     mode_right(right_mode), PWM_right(right_PWM), mode_left(left_mode), PWM_left(left_PWM), enable(enable_pin), encoder_r(encode_right), encoder_l(encode_left){
         // Initialise the period to 0.001 seconds
         PWM_right.period(0.00004f);
         PWM_left.period(0.00004f);
         // Initialise the motors to be in bipolar mode
         mode_right = 1;
         mode_left = 1;
-        // set direction
-        direction_right = 1;
-        direction_left = 1;
         // set enable pin
         enable = 1;
     }
@@ -116,11 +113,11 @@ class motor {
     volatile int previous_pulse_l, target_pulse_l, previous_pulse_r, target_pulse_r;
     // right motor characteristics
     PwmOut PWM_right;
-    DigitalOut mode_right, direction_right;
+    DigitalOut mode_right;
 
     // left motor characteristics
     PwmOut PWM_left;
-    DigitalOut mode_left, direction_left;
+    DigitalOut mode_left;
 
     // Enable pin
     DigitalOut enable;
