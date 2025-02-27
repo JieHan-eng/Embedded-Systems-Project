@@ -9,7 +9,7 @@
 C12832 lcd(D11, D13, D12, D7, D10); //Creates an LCD Object from the LCD library 
 
 // declare the state machine
-typedef enum{encoder_reading, L1_sensor, L2_sensor, centre_sensor, R1_sensor, R2_sensor} ProgramState;
+typedef enum{encoder_reading, bluetooth, L1_sensor, L2_sensor, centre_sensor, R1_sensor, R2_sensor} ProgramState;
 ProgramState state = encoder_reading; // initialise the state machine to first display duty cycle
 
 // flag for clearing screen
@@ -31,17 +31,25 @@ void downISR(){
     }
 }
 
+void centreISR(){
+    clear_flag = true;
+    state = bluetooth;
+}
 
 // display encoder readings when down button is pressed
 void upISR(){
         clear_flag = true;
         state = encoder_reading;
 }
-
+// declare serial pin
+Serial hm10(PA_11, PA_12);
 
 // main code for TD2
 int main() {
-
+    // declare variables for bluetooth connection
+    char c;
+    DigitalOut led(LED2);
+    hm10.baud(9600);
     // delcare sensors
     IR_LED irled(PB_12);
     // remember to change pins
@@ -122,8 +130,33 @@ int main() {
 
         // switch states depending on which intteruptin joystick
         down.rise(&downISR); // test sensors
+        centre.rise(&centreISR);
         break;
 
+        case (bluetooth) :
+        if (clear_flag == true){
+            lcd.cls();
+            clear_flag = false;
+            buggy.stop();
+            blueLED.off();
+            greenLED.off();
+            redLED.off();
+
+        }
+
+        lcd.locate(0, 0);
+        lcd.printf("testing bluetooth");
+        if(hm10.readable()){
+            c = hm10.getc();
+            if(c == 'A'){
+                led = 1;
+            } else if(c == 'B'){
+                led = 0;
+            }
+        }
+        down.rise(&downISR); // change sensors to test
+        up.rise(&upISR); // go back to encoder mode
+        break;
 
         case (L1_sensor) :
         if (clear_flag == true){
@@ -149,6 +182,7 @@ int main() {
         // switch states 
         down.rise(&downISR); // change sensors to test
         up.rise(&upISR); // go back to encoder mode
+        centre.rise(&centreISR);
         break;
 
         case (L2_sensor) :
@@ -174,6 +208,7 @@ int main() {
         // switch states 
         down.rise(&downISR); // change sensors to test
         up.rise(&upISR); // go back to encoder mode
+        centre.rise(&centreISR);
         break;
 
         case (centre_sensor) :
@@ -202,6 +237,7 @@ int main() {
         // switch states 
         down.rise(&downISR); // change sensors to test
         up.rise(&upISR); // go back to encoder mode
+        centre.rise(&centreISR);
         break;
 
         case (R1_sensor) :
@@ -229,6 +265,7 @@ int main() {
         // switch states 
         down.rise(&downISR); // change sensors to test
         up.rise(&upISR); // go back to encoder mode
+        centre.rise(&centreISR);
         break;
 
         case (R2_sensor) :
@@ -257,6 +294,7 @@ int main() {
         // switch states 
         down.rise(&downISR); // change sensors to test
         up.rise(&upISR); // go back to encoder mode
+        centre.rise(&centreISR);
         break;
 
         default :
