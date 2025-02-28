@@ -3,31 +3,36 @@
 
 #include "mbed.h"
 #include "encoder.h"
-#include "motorcontrol.h"
+#include "sensorinput.h"
 
-class speedcontrol: public motor {
+class PID_control{
     private:
+    sensor& right, left;
+    Ticker ticker;
+    float correction_value, previous_corr, kp, ki, kd, current_error, prev_error;
 
-    float e1, e2, speed, kp, duty, corr;
-    InterruptIn pulseA_r, pulseB_r, pulseA_l, pulseB_l;
-    Encoder encode_r(pulseA_r, pulseB_r), encoder_l(pulseA_l, pulseB_l);
-    
+
+       void calculateCorrection(){
+        current_error = right.getcurrentSample() - left.getcurrentSample();
+        correction_value = (kp * current_error) + (kd * (current_error - prev_error));
+        prev_error = current_error;
+        previous_corr = correction_value;
+    }
+    protected:
     public:
-
-    speedcontrol(PinName right_direction, PinName right_mode, PinName right_PWM, PinName left_direction, PinName left_mode, PinName left_PWM, PinName enable_pin) 
-    : motor(right_direction, right_mode, right_PWM, left_direction, left_mode, left_PWM, enable_pin){}
-
-    
-    e1 = encoder_r.getVelocity() - speed;
-    corr = e1 + 0.5;
-    if (e1 + 0.5 < 0) {
-        corr = 0;
+    PID_control(sensor& right_middle, sensor& left_middle)
+    : right(right_middle), left(left_middle){
+        ticker.attach(callback(this, &PID_control :: calculateCorrection), 1/250);
+        kp = 0.3; // remember to change value
+        ki = 0.3; // remember to change value
+        kd = 0.3; // remember to change value
+        prev_error = 0;
+        previous_corr = 0;
     }
-    if (e1 + 0.5 > 1) {
-        corr = 1;
+
+    float takeValue(){
+        return correction_value;
     }
-    right_motor(kp*corr);
-    e2 = e1;
+
 }
-
 #endif

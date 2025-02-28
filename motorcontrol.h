@@ -3,6 +3,7 @@
 
 #include "mbed.h"
 #include "encoder.h"
+#include <cstdlib>
 
 class motor {
     public:
@@ -17,6 +18,13 @@ class motor {
         mode_left = 1;
         // set enable pin
         enable = 1;
+        e1 = 0;
+        e2 = 0;
+        kp = 0.3;
+        kd = 0.3;
+        ki = 0.3;
+        corr1 = 0;
+        corr2 = 0;
     }
 
     void forward(){ // moving forwards member function
@@ -86,26 +94,13 @@ class motor {
         PWM_right.write(0.5f);
     }
 
-    /*int Left_pulse(){
-        return encoder_l.getPulse();
-    }
-
-    int Right_pulse(){
-        return encoder_r.getPulse();
-    }
-
-    float Left_RPM(){
-        return encoder_l.getWheelRPM();
-    }
-
-    float Right_RPM(){
-        return encoder_r.getWheelRPM();
-    }
-
-    void resetter(){
-        encoder_l.reset();
-        encoder_r.reset();
-    }*/
+    void feedback_right(float speed){
+        while(abs(speed - encoder_r.getLinearVelocity()) > 0.2){
+        e1 = speed - encoder_r.getLinearVelocity();
+        corr1 = ((e1)/(10.2)) + 0.5;
+        PWM_left.write(corr1);
+        }
+        }
 
     protected:
 
@@ -123,7 +118,7 @@ class motor {
     DigitalOut enable;
     Encoder& encoder_r; 
     Encoder& encoder_l;
-    float e1, e2, corr1, corr2;
+    float kp, kd, ki, e1, e2, corr1, corr2;
 };
 
 #endif

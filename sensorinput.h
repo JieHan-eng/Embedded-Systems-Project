@@ -56,7 +56,7 @@ class sensor {
 
             ir->on();
             for (int i = 0; i < count; i++) {
-                Sensors[i]->currentSample = (Sensors[i]->s.read() - Sensors[i]->ambientSample) * Sensors[i]->VDD;
+                Sensors[i]->currentSample = (Sensors[i]->s.read() - Sensors[i]->ambientSample);
             }
         }
         

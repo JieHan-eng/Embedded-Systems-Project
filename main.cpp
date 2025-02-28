@@ -44,6 +44,7 @@ void upISR(){
 // declare serial pin
 Serial hm10(PA_11, PA_12);
 
+/* >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
 // main code for TD2
 int main() {
     // declare variables for bluetooth connection
@@ -121,7 +122,7 @@ int main() {
         lcd.printf("Pulse: %+6d   %+6d\n", encoder_left.getPulse(), encoder_right.getPulse());
 
         lcd.locate(0, 10);
-        lcd.printf("Duty Cycle: %1.2f   %1.2f\n", left_duty, right_duty);
+        lcd.printf("Duty Cycle: %1.2f   %1.2f\n", right_duty, left_duty);
 
         lcd.locate(0,20);
         lcd.printf("Velocity: %+.2f    %+.2f\n", encoder_left.getLinearVelocity(), encoder_right.getLinearVelocity());
@@ -301,27 +302,49 @@ int main() {
         }
     }
 }
+*/ //>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
 
-/*
 // testing sensor input
 int main() {
+    // delcare sensors
     IR_LED irled(PB_12);
-    sensor s1(PC_4, 500,irled);
-    sensor s2(PB_1, 500,irled);
-    sensor s3(PC_2, 500,irled);
-    sensor s4(PC_3, 500,irled);
-    sensor s5(PC_5, 500,irled);
-    lcd.cls();
-    while (1){
-        lcd.locate(0, 0);
-        lcd.printf("Sensor 1: %.2f\t", s1.getcurrentSample());
-        lcd.printf("Sensor 2: %.2f\t", s2.getcurrentSample());
-        lcd.printf("Sensor 3: %.2f\t", s3.getcurrentSample());
-        lcd.printf("Sensor 4: %.2f\t", s4.getcurrentSample());
-        lcd.printf("Sensor 5: %.2f\t", s5.getcurrentSample());
+    // remember to change pins
+    sensor s1(PC_4, 500, irled); // L1 sensor
+    sensor s2(PB_1, 500, irled); // L2 sensor
+    sensor s3(PC_2, 500, irled); // centre sensor
+    sensor s4(PC_3, 500, irled); // R1 sensor
+    sensor s5(PC_5, 500, irled); // R2 sensor
 
-        wait_ms(100);
-    }
+    // declare LED
+    LED redLED(D5), blueLED(D8), greenLED(D9);
 
+    // declare potentiometer objects
+    SamplingPotentiometer leftHand(A1, 3.3, 100); // Left potentiometer
+    SamplingPotentiometer rightHand(A0, 3.3, 100); // Right potentiometer
+
+    // declare variables
+    float left_duty, right_duty;
+    float left_value, right_value;
+
+    // Initialise the left and right duty cycle to 0
+    left_duty = 0;
+    right_duty = 0;
+
+    //Create encoder object
+    Encoder encoder_left(PA_13, PA_14, 0);
+    Encoder encoder_right(PB_2, PB_15, 1);
+
+    // declare buggy object
+    motor buggy(PC_12, PC_8, PC_10, PC_9, PC_11, encoder_right, encoder_left);
+    buggy.right_motor(0.5f);
+    buggy.left_motor(0.5f);
+        lcd.cls();
+        while(1){
+        lcd.locate(0,0);
+        lcd.printf("%.2f", rightHand.getCurrentSampleNorm());
+        // multiply voltage value to find duty cycle
+        right_duty = rightHand.getCurrentSampleNorm() * 5.1 -2.55;
+        buggy.feedback_right(right_duty);
+        }
 }
-*/
+
