@@ -350,8 +350,8 @@ int main() {
 
     while(1){
         lcd.locate(0,0);
-        lcd.printf("PC_2: %.2f  PC_4: %.2f\n", s3.getcurrentSample(), s1.getcurrentSample());
-        lcd.printf("PB_3: %.2f  PB_1: %.2f\n", s4.getcurrentSample(), s2.getcurrentSample());
+        lcd.printf("PD_2: %.2f  PC_2: %.2f\n", s3.getcurrentSample(), s1.getcurrentSample());
+        lcd.printf("PC_3: %.2f  PB_1: %.2f\n", s4.getcurrentSample(), s2.getcurrentSample());
         lcd.printf("PC_5: %.2f\n", s5.getcurrentSample());
         wait(0.5);
     }
