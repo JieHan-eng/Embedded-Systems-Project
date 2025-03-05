@@ -3,8 +3,9 @@
 #include "potentiometer.h" 
 #include "motorcontrol.h"
 #include "encoder.h"
-#include "sensorinput.h"
+//#include "sensorinput.h"
 #include "LED.h"
+#include "simplesensor.h"
 
 C12832 lcd(D11, D13, D12, D7, D10); //Creates an LCD Object from the LCD library 
 
@@ -46,7 +47,7 @@ Serial hm10(PA_11, PA_12);
 
 //>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
 // main code for TD2
-int main() {
+/*int main() {
     // declare variables for bluetooth connection
     char c;
     hm10.baud(9600);
@@ -305,7 +306,7 @@ int main() {
     }
 }
 //>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
-
+*/
 /* >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
 // testing sensor input
 int main() {
@@ -336,3 +337,22 @@ int main() {
         }
 }
 */ //>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>.
+
+int main() {
+    IR_LED irled(PB_12);
+    sensor s1(PC_4, 500); // L1 sensor
+    sensor s2(PB_1, 500); // L2 sensor
+    sensor s3(PC_2, 500); // centre sensor
+    sensor s4(PC_3, 500); // R1 sensor
+    sensor s5(PC_5, 500); // R2 sensor
+
+    irled.on();
+
+    while(1){
+        lcd.locate(0,0);
+        lcd.printf("PC_2: %.2f  PC_4: %.2f\n", s3.getcurrentSample(), s1.getcurrentSample());
+        lcd.printf("PB_3: %.2f  PB_1: %.2f\n", s4.getcurrentSample(), s2.getcurrentSample());
+        lcd.printf("PC_5: %.2f\n", s5.getcurrentSample());
+        wait(0.5);
+    }
+}
