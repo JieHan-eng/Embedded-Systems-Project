@@ -44,7 +44,7 @@ void upISR(){
 // declare serial pin
 Serial hm10(PA_11, PA_12);
 
-/* >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
+//>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
 // main code for TD2
 int main() {
     // declare variables for bluetooth connection
@@ -53,9 +53,10 @@ int main() {
     // delcare sensors
     IR_LED irled(PB_12);
     // remember to change pins
-    sensor s1(PC_4, 500, irled); // L1 sensor
+    //DigitalIn s1(PC_2);
+    sensor s1(PC_2, 500, irled); // L1 sensor
     sensor s2(PB_1, 500, irled); // L2 sensor
-    sensor s3(PC_2, 500, irled); // centre sensor
+    DigitalIn s3(PD_2);
     sensor s4(PC_3, 500, irled); // R1 sensor
     sensor s5(PC_5, 500, irled); // R2 sensor
 
@@ -158,7 +159,7 @@ int main() {
         up.rise(&upISR); // go back to encoder mode
         break;
 
-        case (L1_sensor) :
+        case (R1_sensor) :
         if (clear_flag == true){
             lcd.cls();
             clear_flag = false;
@@ -166,9 +167,9 @@ int main() {
             blueLED.off();
             greenLED.off();
             redLED.off();
-
         }
-        if (s1.getcurrentSample() <= 1){
+
+        if (s1.getcurrentSample() <= 1.2){
             blueLED.off();
             greenLED.off();
             redLED.on();  // red led for white line
@@ -178,14 +179,14 @@ int main() {
             blueLED.on(); // blue led for black track
         }
         lcd.locate(0,0);
-        lcd.printf("testing first sensor");
+        lcd.printf("testing right middle sensor");
         // switch states 
         down.rise(&downISR); // change sensors to test
         up.rise(&upISR); // go back to encoder mode
         centre.rise(&centreISR);
         break;
 
-        case (L2_sensor) :
+        case (R2_sensor) :
         if (clear_flag == true){
             lcd.cls();
             clear_flag = false;
@@ -194,7 +195,7 @@ int main() {
             greenLED.off();
             redLED.off();
         }
-        if (s2.getcurrentSample() <= 1){
+        if (s2.getcurrentSample() <= 1.2){
             blueLED.off();
             greenLED.off();
             redLED.on();  // red led for white line
@@ -204,7 +205,7 @@ int main() {
             blueLED.on(); // blue led for black track
         }
         lcd.locate(0,0);
-        lcd.printf("testing second sensor");
+        lcd.printf("testing far right sensor");
         // switch states 
         down.rise(&downISR); // change sensors to test
         up.rise(&upISR); // go back to encoder mode
@@ -221,7 +222,7 @@ int main() {
             redLED.off();
         }
 
-        if (s3.getcurrentSample() <= 1){
+        if (s3 == 0){
             blueLED.off();
             greenLED.off();
             redLED.on();  // red led for white line
@@ -232,7 +233,8 @@ int main() {
         }
 
         lcd.locate(0,0);
-        lcd.printf("testing third sensor");
+        lcd.printf("testing centre sensor");
+
 
         // switch states 
         down.rise(&downISR); // change sensors to test
@@ -240,7 +242,7 @@ int main() {
         centre.rise(&centreISR);
         break;
 
-        case (R1_sensor) :
+        case (L1_sensor) :
         if (clear_flag == true){
             lcd.cls();
             clear_flag = false;
@@ -250,7 +252,7 @@ int main() {
             redLED.off();
         }
 
-        if (s4.getcurrentSample() <= 1){
+        if (s4.getcurrentSample() <= 1.2){
             blueLED.off();
             greenLED.off();
             redLED.on();  // red led for white line
@@ -268,7 +270,7 @@ int main() {
         centre.rise(&centreISR);
         break;
 
-        case (R2_sensor) :
+        case (L2_sensor) :
         if (clear_flag == true){
             lcd.cls();
             clear_flag = false;
@@ -278,7 +280,7 @@ int main() {
             redLED.off();
         }
 
-        if (s5.getcurrentSample() <= 1){
+        if (s5.getcurrentSample() <= 1.2){
             blueLED.off();
             greenLED.off();
             redLED.on();  // red led for white line
@@ -289,7 +291,7 @@ int main() {
         }
 
         lcd.locate(0,0);
-        lcd.printf("testing right middle sensor");
+        lcd.printf("testing far left sensor");
 
         // switch states 
         down.rise(&downISR); // change sensors to test
@@ -302,8 +304,9 @@ int main() {
         }
     }
 }
-*/ //>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
+//>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
 
+/* >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
 // testing sensor input
 int main() {
     // delcare sensors
@@ -314,21 +317,6 @@ int main() {
     sensor s3(PC_2, 500, irled); // centre sensor
     sensor s4(PC_3, 500, irled); // R1 sensor
     sensor s5(PC_5, 500, irled); // R2 sensor
-
-    // declare LED
-    LED redLED(D5), blueLED(D8), greenLED(D9);
-
-    // declare potentiometer objects
-    SamplingPotentiometer leftHand(A1, 3.3, 100); // Left potentiometer
-    SamplingPotentiometer rightHand(A0, 3.3, 100); // Right potentiometer
-
-    // declare variables
-    float left_duty, right_duty;
-    float left_value, right_value;
-
-    // Initialise the left and right duty cycle to 0
-    left_duty = 0;
-    right_duty = 0;
 
     //Create encoder object
     Encoder encoder_left(PA_13, PA_14, 0);
@@ -341,10 +329,10 @@ int main() {
         lcd.cls();
         while(1){
         lcd.locate(0,0);
-        lcd.printf("%.2f", rightHand.getCurrentSampleNorm());
-        // multiply voltage value to find duty cycle
-        right_duty = rightHand.getCurrentSampleNorm() * 5.1 -2.55;
-        buggy.feedback_right(right_duty);
+        lcd.printf("PC_2: %.2f  PC_4: %.2f\n", s3.getcurrentSample(), s1.getcurrentSample());
+        lcd.printf("PB_3: %.2f  PB_1: %.2f\n", s4.getcurrentSample(), s2.getcurrentSample());
+        lcd.printf("PC_5: %.2f\n", s5.getcurrentSample());
+        wait(0.5);
         }
 }
-
+*/ //>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>.
