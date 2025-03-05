@@ -36,9 +36,12 @@ class sensor {
 
     public:
         sensor(PinName sensor, float frequency, IR_LED& ir_control) : s(sensor), samplingFrequency(frequency){
-            ir = &ir_control;
             VDD = 5;
-
+            
+            if (count == 0){
+                ir = &ir_control;
+            }
+            
             if (count < 6) {
                 Sensors[count++] = this;
             }

@@ -3,9 +3,9 @@
 #include "potentiometer.h" 
 #include "motorcontrol.h"
 #include "encoder.h"
-//#include "sensorinput.h"
+#include "sensorinput.h"
 #include "LED.h"
-#include "simplesensor.h"
+
 
 C12832 lcd(D11, D13, D12, D7, D10); //Creates an LCD Object from the LCD library 
 
@@ -340,19 +340,19 @@ int main() {
 
 int main() {
     IR_LED irled(PB_12);
-    sensor s1(PC_2, 500); // L1 sensor
-    sensor s2(PB_1, 500); // L2 sensor
-    sensor s3(PD_2, 500);
-    sensor s4(PC_3, 500); // R1 sensor
-    sensor s5(PC_5, 500); // R2 sensor
+    SamplingPotentiometer s1(PC_2, 3.3, 500);
+    SamplingPotentiometer s2(PB_1, 3.3, 500);
+    DigitalIn s3(PD_2);
+    SamplingPotentiometer s4(PC_3, 3.3, 500);
+    SamplingPotentiometer s5(PC_5, 3.3, 500);
 
     irled.on();
 
     while(1){
         lcd.locate(0,0);
-        lcd.printf("PD_2: %.2f  PC_2: %.2f\n", s3.getcurrentSample(), s1.getcurrentSample());
-        lcd.printf("PC_3: %.2f  PB_1: %.2f\n", s4.getcurrentSample(), s2.getcurrentSample());
-        lcd.printf("PC_5: %.2f\n", s5.getcurrentSample());
+        lcd.printf("PD_2: %.2f  PC_2: %.2f\n", s3, s1.getCurrentSampleNorm());
+        lcd.printf("PC_3: %.2f  PB_1: %.2f\n", s4.getCurrentSampleNorm(), s2.getCurrentSampleNorm());
+        lcd.printf("PC_5: %.2f\n", s5.getCurrentSampleNorm());
         wait(0.5);
     }
 }
