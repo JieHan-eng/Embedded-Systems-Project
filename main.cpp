@@ -47,7 +47,7 @@ Serial hm10(PA_11, PA_12);
 
 //>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
 // main code for TD2
-/*int main() {
+int main() {
     // declare variables for bluetooth connection
     char c;
     hm10.baud(9600);
@@ -55,11 +55,12 @@ Serial hm10(PA_11, PA_12);
     IR_LED irled(PB_12);
     // remember to change pins
     //DigitalIn s1(PC_2);
-    sensor s1(PC_2, 500, irled); // L1 sensor
-    sensor s2(PB_1, 500, irled); // L2 sensor
-    DigitalIn s3(PD_2);
-    sensor s4(PC_3, 500, irled); // R1 sensor
-    sensor s5(PC_5, 500, irled); // R2 sensor
+    sensor s0(A5, 500, irled);
+    sensor s1(PC_2, 500, irled); // Left middle sensor (from the top)
+    sensor s2(PB_1, 500, irled); // Far left sensor
+    sensor s3(PC_4, 500, irled); // Right middle sensor
+    sensor s4(PC_3, 500, irled); // Centre sensor
+    sensor s5(PC_5, 500, irled); // Far right sensor
 
     // declare interruptins for the joystick button
     InterruptIn centre(D4);
@@ -180,7 +181,7 @@ Serial hm10(PA_11, PA_12);
             blueLED.on(); // blue led for black track
         }
         lcd.locate(0,0);
-        lcd.printf("testing right middle sensor");
+        lcd.printf("testing left middle sensor");
         // switch states 
         down.rise(&downISR); // change sensors to test
         up.rise(&upISR); // go back to encoder mode
@@ -206,7 +207,7 @@ Serial hm10(PA_11, PA_12);
             blueLED.on(); // blue led for black track
         }
         lcd.locate(0,0);
-        lcd.printf("testing far right sensor");
+        lcd.printf("testing far left sensor");
         // switch states 
         down.rise(&downISR); // change sensors to test
         up.rise(&upISR); // go back to encoder mode
@@ -223,7 +224,7 @@ Serial hm10(PA_11, PA_12);
             redLED.off();
         }
 
-        if (s3 == 0){
+        if (s3.getcurrentSample() <= 1.2){
             blueLED.off();
             greenLED.off();
             redLED.on();  // red led for white line
@@ -234,7 +235,7 @@ Serial hm10(PA_11, PA_12);
         }
 
         lcd.locate(0,0);
-        lcd.printf("testing centre sensor");
+        lcd.printf("testing right middle sensor");
 
 
         // switch states 
@@ -263,7 +264,7 @@ Serial hm10(PA_11, PA_12);
             blueLED.on(); // blue led for black track
         }
         lcd.locate(0,0);
-        lcd.printf("testing left middle sensor");
+        lcd.printf("testing centre sensor");
 
         // switch states 
         down.rise(&downISR); // change sensors to test
@@ -292,7 +293,7 @@ Serial hm10(PA_11, PA_12);
         }
 
         lcd.locate(0,0);
-        lcd.printf("testing far left sensor");
+        lcd.printf("testing far right sensor");
 
         // switch states 
         down.rise(&downISR); // change sensors to test
@@ -306,13 +307,12 @@ Serial hm10(PA_11, PA_12);
     }
 }
 //>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
-*/
-/* >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
+/*
 // testing sensor input
-int main() {
     // delcare sensors
     IR_LED irled(PB_12);
     // remember to change pins
+    sensor s0(A5, 500, irled);
     sensor s1(PC_4, 500, irled); // L1 sensor
     sensor s2(PB_1, 500, irled); // L2 sensor
     sensor s3(PC_2, 500, irled); // centre sensor
@@ -323,36 +323,38 @@ int main() {
     Encoder encoder_left(PA_13, PA_14, 0);
     Encoder encoder_right(PB_2, PB_15, 1);
 
+
     // declare buggy object
-    motor buggy(PC_12, PC_8, PC_10, PC_9, PC_11, encoder_right, encoder_left);
-    buggy.right_motor(0.5f);
-    buggy.left_motor(0.5f);
+    //motor buggy(PC_12, PC_8, PC_10, PC_9, PC_11, encoder_right, encoder_left);
+    //buggy.right_motor(0.5f);
+    //buggy.left_motor(0.5f);
         lcd.cls();
         while(1){
         lcd.locate(0,0);
         lcd.printf("PC_2: %.2f  PC_4: %.2f\n", s3.getcurrentSample(), s1.getcurrentSample());
-        lcd.printf("PB_3: %.2f  PB_1: %.2f\n", s4.getcurrentSample(), s2.getcurrentSample());
+        lcd.printf("PC_3: %.2f  PB_1: %.2f\n", s4.getcurrentSample(), s2.getcurrentSample());
         lcd.printf("PC_5: %.2f\n", s5.getcurrentSample());
         wait(0.5);
         }
-}
-*/ //>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>.
+}/*
+//}
+ //>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>.
 
-int main() {
+/*int main() {
     IR_LED irled(PB_12);
-    SamplingPotentiometer s1(PC_2, 3.3, 500);
-    SamplingPotentiometer s2(PB_1, 3.3, 500);
-    DigitalIn s3(PD_2);
-    SamplingPotentiometer s4(PC_3, 3.3, 500);
-    SamplingPotentiometer s5(PC_5, 3.3, 500);
+    AnalogIn s1(PC_2);
+    AnalogIn s2(PC_3);
+    AnalogIn s3(PC_4);
+    AnalogIn s4(PC_5);
+    AnalogIn s5(PB_1);
 
     irled.on();
 
     while(1){
         lcd.locate(0,0);
-        lcd.printf("PD_2: %.2f  PC_2: %.2f\n", s3, s1.getCurrentSampleNorm());
-        lcd.printf("PC_3: %.2f  PB_1: %.2f\n", s4.getCurrentSampleNorm(), s2.getCurrentSampleNorm());
-        lcd.printf("PC_5: %.2f\n", s5.getCurrentSampleNorm());
+        lcd.printf("PC_4: %.2f  PC_2: %.2f\n", s3, s1);
+        lcd.printf("PC_5: %.2f  PC_3: %.2f\n", s4, s2);
+        lcd.printf("PB_1: %.2f\n", s5);
         wait(0.5);
     }
-}
+}*/

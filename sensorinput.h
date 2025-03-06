@@ -31,7 +31,7 @@ class sensor {
         float samplingFrequency, VDD, currentSample, ambientSample;
         static Ticker sampler;
         static IR_LED* ir;
-        static sensor* Sensors[6];
+        static sensor* Sensors[7];
         static int count;
 
     public:
@@ -42,7 +42,7 @@ class sensor {
                 ir = &ir_control;
             }
             
-            if (count < 6) {
+            if (count < 7) {
                 Sensors[count++] = this;
             }
 
@@ -71,7 +71,7 @@ class sensor {
 
 Ticker sensor::sampler;
 IR_LED* sensor::ir = NULL;
-sensor* sensor::Sensors[6] = {NULL};
+sensor* sensor::Sensors[7] = {NULL};
 int sensor::count = 0;
 
 #endif
