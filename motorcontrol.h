@@ -20,7 +20,7 @@ class motor {
         enable = 1;
         e1 = 0;
         e2 = 0;
-        kp = 0.3;
+        kp = 1.4;
         kd = 0.3;
         ki = 0.3;
         corr1 = 0;
@@ -95,12 +95,33 @@ class motor {
     }
 
     void feedback_right(float speed){
-        while(abs(speed - encoder_r.getLinearVelocity()) > 0.2){
         e1 = speed - encoder_r.getLinearVelocity();
-        corr1 = ((e1)/(10.2)) + 0.5;
+        corr1 = ((e1 * kp)/(10.2)) + 0.5;
+        if(corr1 > 1){
+            corr1 = 1;
+        }
+        if(corr1 < 0){
+            corr1 = 0;
+        }
         PWM_left.write(corr1);
         }
+
+    void feedback_left(float speed){
+        e2 = speed - encoder_l.getLinearVelocity();
+        corr2 = ((e2 * kp)/(10.2)) + 0.5;
+        if(corr2 > 1){
+            corr2 = 1;
         }
+        if(corr2 < 0){
+            corr2 = 0;
+        }
+        PWM_left.write(corr2);
+        }
+
+    void pid_correction(float r_s, float l_s){
+        PWM_right.write(r_s);
+        PWM_left.write(l_s);
+    }
 
     protected:
 
