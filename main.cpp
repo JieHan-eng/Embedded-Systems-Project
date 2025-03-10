@@ -58,7 +58,7 @@ int main() {
     Encoder encoder_right(PB_2, PB_15, 1);
 
     // declare buggy object
-    motor buggy(PC_12, PC_8, PC_10, PC_9, PC_11, encoder_right, encoder_left);
+    motor buggy(PC_12, PB_13, PC_8, PB_14, PC_10, PC_9, PC_11, encoder_right, encoder_left);
     buggy.right_motor(0.5f);
     buggy.left_motor(0.5f);
 
@@ -79,8 +79,8 @@ int main() {
         
         left_speed = (left_value) * (5.1) - 2.55;
         right_speed = (right_value) * (5.1) - 2.55;
-        buggy.feedback_left(left_speed);
-        buggy.feedback_right(right_speed);
+        buggy.forward();
+        
 }
 }
 //>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>

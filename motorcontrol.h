@@ -8,19 +8,22 @@
 class motor {
     public:
     // Constructor
-    motor(PinName right_mode, PinName right_PWM, PinName left_mode, PinName left_PWM, PinName enable_pin, Encoder& encode_right, Encoder& encode_left): 
-     mode_right(right_mode), PWM_right(right_PWM), mode_left(left_mode), PWM_left(left_PWM), enable(enable_pin), encoder_r(encode_right), encoder_l(encode_left){
+    motor(PinName right_mode, PinName direction1, PinName right_PWM, PinName direction2, PinName left_mode, PinName left_PWM, PinName enable_pin, Encoder& encode_right, Encoder& encode_left): 
+     mode_right(right_mode), dir_r (direction1), PWM_right(right_PWM), mode_left(left_mode), dir_l(direction2), PWM_left(left_PWM), enable(enable_pin), encoder_r(encode_right), encoder_l(encode_left){
         // Initialise the period to 0.001 seconds
         PWM_right.period(0.00004f);
         PWM_left.period(0.00004f);
         // Initialise the motors to be in bipolar mode
-        mode_right = 1;
-        mode_left = 1;
+        mode_right = 0;
+        mode_left = 0;
+        dir_l = 1;
+        dir_r = 1;
+
         // set enable pin
         enable = 1;
         e1 = 0;
         e2 = 0;
-        kp = 1.4;
+        kp = 1.1;
         kd = 0.3;
         ki = 0.3;
         corr1 = 0;
@@ -83,6 +86,8 @@ class motor {
 
     void stop(){
         // Set duty cycle to 50%, supplying no power to the motors and letting it slow down until it stops
+        mode_left = 1;
+        mode_right = 1;
         int dir1, dir2;
         dir1 = encoder_l.direction();
         dir2 = encoder_r.direction();
@@ -90,33 +95,47 @@ class motor {
             PWM_left.write(0.5f - 0.1*encoder_l.direction());
             PWM_right.write(0.5f - 0.1*encoder_r.direction());
         }
-        PWM_left.write(0.5f);
-        PWM_right.write(0.5f);
+        mode_left = 0;
+        mode_right = 0;
+        PWM_left.write(0);
+        PWM_right.write(0);
     }
 
     void feedback_right(float speed){
         e1_old = e1;
         e1 = speed - encoder_r.getLinearVelocity();
-        corr1 = ((e1 * kp + kd * (e1 - e1_old))/(10.2)) + 0.5;
+        corr1 = ((e1 * kp - kd * (e1 - e1_old))/(10.2));
         if(corr1 > 1){
             corr1 = 1;
         }
         if(corr1 < 0){
             corr1 = 0;
         }
+        if (speed > 0){
+            dir_r = 1;
+        }else{
+            dir_r = 0;
+        }
+
         PWM_left.write(corr1);
         }
 
     void feedback_left(float speed){
         e2_old = e2;
         e2 = speed - encoder_l.getLinearVelocity();
-        corr2 = ((e2 * kp + kd * (e2 - e2_old))/(10.2)) + 0.5;
+        corr2 = ((e2 * kp - kd * (e2 - e2_old))/(10.2));
         if(corr2 > 1){
             corr2 = 1;
         }
         if(corr2 < 0){
             corr2 = 0;
         }
+        if (speed > 0){
+            dir_l = 0;
+        }else{
+            dir_l = 1;
+        }
+
         PWM_right.write(corr2);
         }
 
@@ -132,11 +151,11 @@ class motor {
     // right motor characteristics
     PwmOut PWM_right;
     DigitalOut mode_right;
-
+    DigitalOut dir_r;
     // left motor characteristics
     PwmOut PWM_left;
     DigitalOut mode_left;
-
+    DigitalOut dir_l;
     // Enable pin
     DigitalOut enable;
     Encoder& encoder_r; 
