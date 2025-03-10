@@ -5,8 +5,6 @@
 #include "encoder.h"
 #include "sensorinput.h"
 #include "LED.h"
-#include "sensorinput.h"
-#include "speedcontrol.h"
 
 
 C12832 lcd(D11, D13, D12, D7, D10); //Creates an LCD Object from the LCD library 
@@ -47,8 +45,13 @@ int main() {
 
     // declare variables
     const float value = 1.0f;
-    float left_speed, right_speed;
+    float left_duty, right_duty;
     float left_value, right_value;
+    float left_speed, right_speed;
+
+    // Initialise the left and right duty cycle to 0
+    left_duty = 0;
+    right_duty = 0;
 
     //Create encoder object
     Encoder encoder_left(PA_13, PA_14, 0);
@@ -59,45 +62,76 @@ int main() {
     buggy.right_motor(0.5f);
     buggy.left_motor(0.5f);
 
-    // adjust motor speed
-    PID_control pid(s3,s1);
-
-    float base_speed = 0.6;//remember to change the value
-    /* >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
     while(1){
-        float correction = pid.takeValue();  // Get correction from PID
 
-        // Adjust motor speeds based on correction
-        float left_motor_speed = base_speed + correction;
-        float right_motor_speed = base_speed - correction;
+        // read voltage value of potentiometer
+        left_value = leftHand.getCurrentSampleVolts();
+        right_value = rightHand.getCurrentSampleVolts();
 
-        // Ensure left motor speed is within [0.2, 1.0]
-        if (left_motor_speed > 1.0) {
-            left_motor_speed = 1.0;
-        } else if (left_motor_speed < 0.2) {
-            left_motor_speed = 0.2;
-        }
+        // multiply voltage value to find duty cycle
+        left_duty = value*leftHand.getCurrentSampleNorm();
+        right_duty = value*rightHand.getCurrentSampleNorm();
 
-        // Ensure right motor speed is within [0.2, 1.0]
-        if (right_motor_speed > 1.0) {
-            right_motor_speed = 1.0;
-        } else if (right_motor_speed < 0.2) {
-            right_motor_speed = 0.2;
-        }
 
-        // Apply speed to motors
-        buggy.pid_correction(right_motor_speed, left_motor_speed);
-
-        wait_us(5000);  // Small delay to stabilize readings
-    }
-    */ //>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
-
-    while(1){
-        left_value = leftHand.getCurrentSampleNorm();
-        right_value = rightHand.getCurrentSampleNorm();
-        left_speed = (left_value - 0) * (2.55+2.55) / (1) -2.55;
-        right_speed = (right_value - 0) * (2.55+2.55) / (1) -2.55;
+        lcd.locate(0, 0);
+        lcd.printf("Speed: %1.2f   %1.2f\n", encoder_right.getLinearVelocity(), encoder_left.getLinearVelocity());
+        lcd.printf("Duty Cycle: %1.2f   %1.2f\n", right_duty, left_duty);
+        
+        left_speed = (left_value) * (5.1) - 2.55;
+        right_speed = (right_value) * (5.1) - 2.55;
         buggy.feedback_left(left_speed);
         buggy.feedback_right(right_speed);
-    }
 }
+}
+//>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
+/*
+// testing sensor input
+    // delcare sensors
+    IR_LED irled(PB_12);
+    // remember to change pins
+    sensor s0(A5, 500, irled);
+    sensor s1(PC_4, 500, irled); // L1 sensor
+    sensor s2(PB_1, 500, irled); // L2 sensor
+    sensor s3(PC_2, 500, irled); // centre sensor
+    sensor s4(PC_3, 500, irled); // R1 sensor
+    sensor s5(PC_5, 500, irled); // R2 sensor
+
+    //Create encoder object
+    Encoder encoder_left(PA_13, PA_14, 0);
+    Encoder encoder_right(PB_2, PB_15, 1);
+
+
+    // declare buggy object
+    //motor buggy(PC_12, PC_8, PC_10, PC_9, PC_11, encoder_right, encoder_left);
+    //buggy.right_motor(0.5f);
+    //buggy.left_motor(0.5f);
+        lcd.cls();
+        while(1){
+        lcd.locate(0,0);
+        lcd.printf("PC_2: %.2f  PC_4: %.2f\n", s3.getcurrentSample(), s1.getcurrentSample());
+        lcd.printf("PC_3: %.2f  PB_1: %.2f\n", s4.getcurrentSample(), s2.getcurrentSample());
+        lcd.printf("PC_5: %.2f\n", s5.getcurrentSample());
+        wait(0.5);
+        }
+}/*
+//}
+ //>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>.
+
+/*int main() {
+    IR_LED irled(PB_12);
+    AnalogIn s1(PC_2);
+    AnalogIn s2(PC_3);
+    AnalogIn s3(PC_4);
+    AnalogIn s4(PC_5);
+    AnalogIn s5(PB_1);
+
+    irled.on();
+
+    while(1){
+        lcd.locate(0,0);
+        lcd.printf("PC_4: %.2f  PC_2: %.2f\n", s3, s1);
+        lcd.printf("PC_5: %.2f  PC_3: %.2f\n", s4, s2);
+        lcd.printf("PB_1: %.2f\n", s5);
+        wait(0.5);
+    }
+}*/

@@ -95,8 +95,9 @@ class motor {
     }
 
     void feedback_right(float speed){
+        e1_old = e1;
         e1 = speed - encoder_r.getLinearVelocity();
-        corr1 = ((e1 * kp)/(10.2)) + 0.5;
+        corr1 = ((e1 * kp + kd * (e1 - e1_old))/(10.2)) + 0.5;
         if(corr1 > 1){
             corr1 = 1;
         }
@@ -107,15 +108,16 @@ class motor {
         }
 
     void feedback_left(float speed){
+        e2_old = e2;
         e2 = speed - encoder_l.getLinearVelocity();
-        corr2 = ((e2 * kp)/(10.2)) + 0.5;
+        corr2 = ((e2 * kp + kd * (e2 - e2_old))/(10.2)) + 0.5;
         if(corr2 > 1){
             corr2 = 1;
         }
         if(corr2 < 0){
             corr2 = 0;
         }
-        PWM_left.write(corr2);
+        PWM_right.write(corr2);
         }
 
     void pid_correction(float r_s, float l_s){
@@ -139,7 +141,7 @@ class motor {
     DigitalOut enable;
     Encoder& encoder_r; 
     Encoder& encoder_l;
-    float kp, kd, ki, e1, e2, corr1, corr2;
+    float kp, kd, ki, e1, e2, e1_old, e2_old, corr1, corr2;
 };
 
 #endif
