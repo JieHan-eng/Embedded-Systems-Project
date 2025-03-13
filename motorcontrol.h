@@ -1,10 +1,3 @@
-#ifndef MOTORCONTROL_H
-#define MOTORCONTROL_H
-
-#include "mbed.h"
-#include "encoder.h"
-#include <cstdlib>
-
 class motor {
     public:
     // Constructor
@@ -14,8 +7,8 @@ class motor {
         PWM_right.period(0.00004f);
         PWM_left.period(0.00004f);
         // Initialise the motors to be in bipolar mode
-        mode_right = 1;
-        mode_left = 1;
+        mode_right = 0;
+        mode_left = 0;
         
         // set enable pin
         enable = 1;
@@ -23,7 +16,7 @@ class motor {
         e2 = 0;
         kp = 0.25;
         kd = 0.3;
-        ki = 0.008;
+        ki = 0.005;
         corr1 = 0;
         corr2 = 0;
         integral_1 = 0;
@@ -92,12 +85,13 @@ class motor {
             PWM_left.write(0.5f - 0.1*encoder_l.direction());
             PWM_right.write(0.5f - 0.1*encoder_r.direction());
         }
-
-        PWM_left.write(0.5);
-        PWM_right.write(0.5);
+        mode_left = 0;
+        mode_right = 0;
+        PWM_left.write(0);
+        PWM_right.write(0);
     }
 
-    float feedback_right(float speed){
+    void feedback_right(float speed){
         e1 = speed - encoder_r.getLinearVelocity();
         integral_1 = integral_1 + e1;
         corr1 = e1 * kp + integral_1 * ki + 0.5;
@@ -107,10 +101,9 @@ class motor {
             corr1 = 1;
         }
         PWM_right.write(corr1);
-        return corr1;
         }
 
-    float feedback_left(float speed){
+    void feedback_left(float speed){
         e2 = speed - encoder_l.getLinearVelocity();
         integral_2= integral_2 + e2;
         corr2 = e2 * kp + integral_2 * ki + 0.5;
@@ -120,7 +113,6 @@ class motor {
             corr2 = 1;
         }
         PWM_left.write(corr2);
-        return corr2;
         }
 
     void pid_correction(float r_s, float l_s){
