@@ -1,3 +1,10 @@
+#ifndef MOTORCONTROL_H
+#define MOTORCONTROL_H
+
+#include "mbed.h"
+#include "encoder.h"
+#include <cstdlib>
+
 class motor {
     public:
     // Constructor
@@ -91,7 +98,7 @@ class motor {
         PWM_right.write(0);
     }
 
-    void feedback_right(float speed){
+    float feedback_right(float speed){
         e1 = speed - encoder_r.getLinearVelocity();
         integral_1 = integral_1 + e1;
         corr1 = e1 * kp + integral_1 * ki + 0.5;
@@ -101,9 +108,10 @@ class motor {
             corr1 = 1;
         }
         PWM_right.write(corr1);
+        return corr1;
         }
 
-    void feedback_left(float speed){
+    float feedback_left(float speed){
         e2 = speed - encoder_l.getLinearVelocity();
         integral_2= integral_2 + e2;
         corr2 = e2 * kp + integral_2 * ki + 0.5;
@@ -113,6 +121,7 @@ class motor {
             corr2 = 1;
         }
         PWM_left.write(corr2);
+        return corr2;
         }
 
     void pid_correction(float r_s, float l_s){
