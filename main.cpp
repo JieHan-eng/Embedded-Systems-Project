@@ -58,30 +58,43 @@ int main() {
     Encoder encoder_right(PB_2, PB_15, 1);
 
     // declare buggy object
-    motor buggy(PC_12, PB_13, PC_8, PB_14, PC_10, PC_9, PC_11, encoder_right, encoder_left);
+    motor buggy(PC_12, PC_8, PC_10, PC_9, PC_11, encoder_right, encoder_left);
     buggy.right_motor(0.5f);
     buggy.left_motor(0.5f);
 
     while(1){
-
-        // read voltage value of potentiometer
-        left_value = leftHand.getCurrentSampleVolts();
-        right_value = rightHand.getCurrentSampleVolts();
-
-        // multiply voltage value to find duty cycle
-        left_duty = value*leftHand.getCurrentSampleNorm();
-        right_duty = value*rightHand.getCurrentSampleNorm();
-
-
-        lcd.locate(0, 0);
-        lcd.printf("Speed: %1.2f   %1.2f\n", encoder_right.getLinearVelocity(), encoder_left.getLinearVelocity());
-        lcd.printf("Duty Cycle: %1.2f   %1.2f\n", right_duty, left_duty);
+         // state to read potentiometer values and displaying duty cycle
         
-        left_speed = (left_value) * (5.1) - 2.55;
-        right_speed = (right_value) * (5.1) - 2.55;
-        buggy.forward();
-        
-}
+         // read voltage value of potentiometer
+         left_value = leftHand.getCurrentSampleVolts();
+         right_value = rightHand.getCurrentSampleVolts();
+ 
+         // multiply voltage value to find duty cycle
+         left_duty = value*leftHand.getCurrentSampleNorm();
+         right_duty = value*rightHand.getCurrentSampleNorm();
+ 
+         // control the motor speeds using potentiometer
+         buggy.left_motor(left_duty);
+         buggy.right_motor(right_duty);
+
+         // calculate real speed of both motors
+         left_speed = (left_value) * (5.1) - 2.55;
+         right_speed = (right_value) * (5.1) - 2.55;
+ 
+         // insert encoder code here
+         lcd.locate(0, 0);
+         lcd.printf("Real_speed: %+.2f   %+.2f\n", right_speed, left_speed);
+ 
+         lcd.locate(0, 10);
+         lcd.printf("Duty Cycle: %1.2f   %1.2f\n", right_duty, left_duty);
+ 
+         lcd.locate(0,20);
+         lcd.printf("Velocity: %+.2f    %+.2f\n", encoder_right.getLinearVelocity(), encoder_left.getLinearVelocity());
+
+         // call functions to control the speed and eliminate differences
+         
+         wait (0.2);
+         }
 }
 //>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
 /*
