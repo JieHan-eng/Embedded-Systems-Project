@@ -7,7 +7,8 @@
 
 class PID_control{
     private:
-    sensor& right, left;
+    sensor& right;
+    sensor& left;
     Ticker ticker;
     float correction_value, previous_corr, kp, ki, kd, current_error, prev_error;
 

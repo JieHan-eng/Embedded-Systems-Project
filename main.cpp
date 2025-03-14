@@ -58,7 +58,7 @@ int main() {
     Encoder encoder_right(PB_2, PB_15, 1);
 
     // declare buggy object
-    motor buggy(PC_12, PC_8, PC_10, PC_9, PC_11, encoder_right, encoder_left);
+    motor buggy(PC_12, PC_8, PC_10, PC_9, PC_11, encoder_left, encoder_right);
     // buggy.right_motor(0.5f);
     // buggy.left_motor(0.5f);
     int display_counter = 0;
@@ -66,21 +66,21 @@ int main() {
     while(1){
          // state to read potentiometer values and displaying duty cycle
         
-         // read voltage value of potentiometer
-         left_value = leftHand.getCurrentSampleVolts();
-         right_value = rightHand.getCurrentSampleVolts();
  
          // multiply voltage value to find duty cycle
-         left_duty = leftHand.getCurrentSampleNorm();
-         right_duty = rightHand.getCurrentSampleNorm();
+        //  left_duty = leftHand.getCurrentSampleNorm();
+        //  right_duty = rightHand.getCurrentSampleNorm();
+
  
          // control the motor speeds using potentiometer
-         buggy.left_motor(left_duty);
-         buggy.right_motor(right_duty);
+        //  buggy.left_motor(left_duty);
+        //  buggy.right_motor(right_duty);
 
          // calculate real speed of both motors
-         left_speed = (left_duty) * (5.1) - 2.55;
-         right_speed = (right_duty) * (5.1) - 2.55;
+        //  left_speed = (left_duty) * (5.1) - 2.55;
+        //  right_speed = (right_duty) * (5.1) - 2.55;
+         left_speed = 0;
+         right_speed = 2;
  
          // insert encoder code here
          display_counter++;
@@ -99,8 +99,9 @@ int main() {
          }
          
          // call functions to control the speed and eliminate differences
-         buggy.feedback_right(right_speed);
-         buggy.feedback_left(left_speed);
+         right_duty = buggy.feedback_right(right_speed);
+         buggy.left_motor(0.5f);
+         //left_duty = buggy.feedback_left(left_speed);
          wait (0.2);
          }
 }

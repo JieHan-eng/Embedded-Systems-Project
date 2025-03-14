@@ -8,22 +8,22 @@
 class motor {
     public:
     // Constructor
-    motor(PinName right_mode, PinName right_PWM, PinName left_mode, PinName left_PWM, PinName enable_pin, Encoder& encode_right, Encoder& encode_left): 
-     mode_right(right_mode), PWM_right(right_PWM), mode_left(left_mode), PWM_left(left_PWM), enable(enable_pin), encoder_r(encode_right), encoder_l(encode_left){
+    motor(PinName left_mode, PinName left_PWM, PinName right_mode, PinName right_PWM, PinName enable_pin, Encoder& encode_left, Encoder& encode_right): 
+     mode_left(left_mode), PWM_left(left_PWM), mode_right(right_mode), PWM_right(right_PWM), enable(enable_pin), encoder_l(encode_left), encoder_r(encode_right){
         // Initialise the period to 0.001 seconds
         PWM_right.period(0.00004f);
         PWM_left.period(0.00004f);
         // Initialise the motors to be in bipolar mode
-        mode_right = 0;
-        mode_left = 0;
+        mode_right = 1;
+        mode_left = 1;
         
         // set enable pin
         enable = 1;
         e1 = 0;
         e2 = 0;
-        kp = 0.25;
-        kd = 0.3;
-        ki = 0.005;
+        kp = 0.2;
+        kd = 0.02;
+        ki = 0.01;
         corr1 = 0;
         corr2 = 0;
         integral_1 = 0;
@@ -99,32 +99,78 @@ class motor {
     }
 
     float feedback_right(float speed){
-        float dt = 0.2;
-        e1 = speed - encoder_r.getLinearVelocity();
-        integral_1 += integral_1 * dt;
-        corr1 = e1 * kp + integral_1 * ki + 0.5;
-        if (corr1 <= 0){
-            corr1 = 0;
-        }else if(corr1 >= 1){
-            corr1 = 1;
-        }
-        PWM_right.write(corr1);
-        return corr1;
-        }
+    float dt = 0.2;
+    const float MAX_INTEGRAL = 1.0f;  // Tune this limit as necessary
+    kp = 2.3;
 
-    float feedback_left(float speed){
-        float dt = 0.2;
-        e2 = speed - encoder_l.getLinearVelocity();
-        integral_2 += integral_2 * dt;
-        corr2 = e2 * kp + integral_2 * ki + 0.5;
-        if (corr2 <= 0){
-            corr2 = 0;
-        }else if(corr2 >= 1){
-            corr2 = 1;
-        }
-        PWM_left.write(corr2);
-        return corr2;
-        }
+    // Update the integral term correctly (accumulate error)
+    integral_1 += e1 * dt;
+
+    if (integral_1 > MAX_INTEGRAL) {
+        integral_1 = MAX_INTEGRAL;
+    } else if (integral_1 < -MAX_INTEGRAL) {
+        integral_1 = -MAX_INTEGRAL;
+}
+    // Calculate error: desired speed minus actual measured speed
+    e1 = speed - encoder_r.getLinearVelocity();
+
+    // Define a deadband threshold
+    float deadband_threshold = 0.05f; // adjust this value as needed
+    if (fabs(e1) < deadband_threshold) {
+        e1 = 0.0f;  // ignore small errors
+    }
+
+    
+
+    // Calculate the correction. 0.5 is assumed to be the neutral point.
+    //corr1 = e1 * kp + integral_1 * ki + 0.5f;
+
+    corr1 = e1 * kp + integral_1 * ki + (e1 - e1_prev) * kd;
+
+    // Limit the correction to the range [0, 1]
+    // if (corr1 < 0.0f) {
+    //     corr1 = 0.0f;
+    // } else if(corr1 > 1.0f) {
+    //     corr1 = 1.0f;
+    // }
+    float duty = (corr1 + 3.3) / 6.6;
+    // Write the corrected PWM value
+    PWM_right.write(duty);
+    e1_prev = e1;
+    return corr1;
+}
+
+float feedback_left(float speed){
+    float dt = 0.2;
+    e2 = speed - encoder_l.getLinearVelocity();
+
+    const float MAX_INTEGRAL = 0.5f;  // Tune this limit as necessary
+
+    if (integral_2 > MAX_INTEGRAL) {
+        integral_2 = MAX_INTEGRAL;
+    } else if (integral_2 < -MAX_INTEGRAL) {
+        integral_2 = -MAX_INTEGRAL;
+}
+
+    // Define a deadband threshold
+    float deadband_threshold = 0.05f; // adjust this value as needed
+    if (fabs(e2) < deadband_threshold) {
+        e2 = 0.0f;
+    }
+
+    integral_2 += e2 * dt;
+    corr2 = e2 * kp + integral_2 * ki + 0.5f;
+
+    if (corr2 < 0.0f) {
+        corr2 = 0.0f;
+    } else if(corr2 > 1.0f) {
+        corr2 = 1.0f;
+    }
+    
+    PWM_left.write(corr2);
+    return corr2;
+}
+
 
     void pid_correction(float r_s, float l_s){
         PWM_right.write(r_s);
@@ -145,7 +191,7 @@ class motor {
     DigitalOut enable;
     Encoder& encoder_r; 
     Encoder& encoder_l;
-    float kp, kd, ki, e1, e2, corr1, corr2, integral_1, integral_2;
+    float kp, kd, ki, e1, e2, corr1, corr2, integral_1, integral_2, e1_prev, e2_prev;
 };
 
 #endif
