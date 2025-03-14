@@ -99,8 +99,9 @@ class motor {
     }
 
     float feedback_right(float speed){
+        float dt = 0.2;
         e1 = speed - encoder_r.getLinearVelocity();
-        integral_1 = integral_1 + e1;
+        integral_1 += integral_1 * dt;
         corr1 = e1 * kp + integral_1 * ki + 0.5;
         if (corr1 <= 0){
             corr1 = 0;
@@ -112,8 +113,9 @@ class motor {
         }
 
     float feedback_left(float speed){
+        float dt = 0.2;
         e2 = speed - encoder_l.getLinearVelocity();
-        integral_2= integral_2 + e2;
+        integral_2 += integral_2 * dt;
         corr2 = e2 * kp + integral_2 * ki + 0.5;
         if (corr2 <= 0){
             corr2 = 0;

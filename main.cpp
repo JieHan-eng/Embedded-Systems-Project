@@ -59,8 +59,9 @@ int main() {
 
     // declare buggy object
     motor buggy(PC_12, PC_8, PC_10, PC_9, PC_11, encoder_right, encoder_left);
-    buggy.right_motor(0.5f);
-    buggy.left_motor(0.5f);
+    // buggy.right_motor(0.5f);
+    // buggy.left_motor(0.5f);
+    int display_counter = 0;
 
     while(1){
          // state to read potentiometer values and displaying duty cycle
@@ -82,6 +83,11 @@ int main() {
          right_speed = (right_duty) * (5.1) - 2.55;
  
          // insert encoder code here
+         display_counter++;
+         if(display_counter >= 5) {
+         display_counter = 0;
+         lcd.cls();  // Clear the display to remove previous values
+
          lcd.locate(0, 0);
          lcd.printf("Real_speed: %+.2f   %+.2f\n", right_speed, left_speed);
  
@@ -90,9 +96,9 @@ int main() {
  
          lcd.locate(0,20);
          lcd.printf("Velocity: %+.2f    %+.2f\n", encoder_right.getLinearVelocity(), encoder_left.getLinearVelocity());
-
-         // call functions to control the speed and eliminate differences
+         }
          
+         // call functions to control the speed and eliminate differences
          buggy.feedback_right(right_speed);
          buggy.feedback_left(left_speed);
          wait (0.2);
