@@ -177,6 +177,14 @@ float feedback_left(float speed){
         PWM_left.write(l_s);
     }
 
+    //Functions for use in bluetooth header
+    float check_kp(void) {return kp;}
+    float check_ki(void) {return ki;}
+    float check_kd(void) {return kd;}
+    void edit_kp(float new_kp) {kp = new_kp;}
+    void edit_ki(float new_ki) {ki = new_ki;}
+    void edit_kd(float new_kd) {kd = new_kd;}
+
     protected:
 
     private:

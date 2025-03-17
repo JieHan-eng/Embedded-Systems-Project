@@ -5,20 +5,17 @@
 #include "encoder.h"
 #include "sensorinput.h"
 #include "LED.h"
-
+#include "bluetooth.h"
 
 C12832 lcd(D11, D13, D12, D7, D10); //Creates an LCD Object from the LCD library 
 
 
 // declare serial pin
-Serial hm10(PA_11, PA_12);
-
 //>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
 // main code for TD2
 int main() {
     // declare variables for bluetooth connection
     char c;
-    hm10.baud(9600);
     // delcare sensors
     IR_LED irled(PB_12);
     // remember to change pins
@@ -59,6 +56,7 @@ int main() {
 
     // declare buggy object
     motor buggy(PC_12, PC_8, PC_10, PC_9, PC_11, encoder_left, encoder_right);
+    Bluetooth bt_controller(USBTX, USBRX, 9600, buggy); //Bluetooth HM10 controller
     // buggy.right_motor(0.5f);
     // buggy.left_motor(0.5f);
     int display_counter = 0;
@@ -92,7 +90,7 @@ int main() {
          lcd.printf("Real_speed: %+.2f   %+.2f\n", right_speed, left_speed);
  
          lcd.locate(0, 10);
-         lcd.printf("Duty Cycle: %1.2f   %1.2f\n", right_duty, left_duty);
+         lcd.printf("PID: %1.2f %1.2f %1.2f\n", buggy.check_kp(), buggy.check_ki(), buggy.check_kd());
  
          lcd.locate(0,20);
          lcd.printf("Velocity: %+.2f    %+.2f\n", encoder_right.getLinearVelocity(), encoder_left.getLinearVelocity());
