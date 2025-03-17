@@ -22,7 +22,7 @@ class motor {
         e1 = 0;
         e2 = 0;
         kp = 0.2;
-        kd = 0.02;
+        kd = 0.005;
         ki = 0.01;
         corr1 = 0;
         corr2 = 0;
@@ -100,8 +100,8 @@ class motor {
 
     float feedback_right(float speed){
     float dt = 0.2;
-    const float MAX_INTEGRAL = 1.0f;  // Tune this limit as necessary
-    kp = 2.3;
+    const float MAX_INTEGRAL = 2.0f;  // Tune this limit as necessary
+    kp = 6;
 
     // Update the integral term correctly (accumulate error)
     integral_1 += e1 * dt;
@@ -125,7 +125,7 @@ class motor {
     // Calculate the correction. 0.5 is assumed to be the neutral point.
     //corr1 = e1 * kp + integral_1 * ki + 0.5f;
 
-    corr1 = e1 * kp + integral_1 * ki + (e1 - e1_prev) * kd;
+    corr1 = e1 * kp + integral_1 * ki;
 
     // Limit the correction to the range [0, 1]
     // if (corr1 < 0.0f) {
@@ -144,7 +144,7 @@ float feedback_left(float speed){
     float dt = 0.2;
     e2 = speed - encoder_l.getLinearVelocity();
 
-    const float MAX_INTEGRAL = 0.5f;  // Tune this limit as necessary
+    const float MAX_INTEGRAL = 2.5f;  // Tune this limit as necessary
 
     if (integral_2 > MAX_INTEGRAL) {
         integral_2 = MAX_INTEGRAL;
