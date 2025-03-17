@@ -41,7 +41,6 @@ int main() {
     // declare variables
     const float value = 1.0f;
     float left_duty, right_duty;
-    float left_value, right_value;
     float left_speed, right_speed;
 
     // Initialise the left and right duty cycle to 0
@@ -77,19 +76,20 @@ int main() {
          display_counter = 0;
           // Clear the display to remove previous values
 
+          // call functions to control the speed and eliminate differences
+         right_duty = buggy.feedback_right(right_speed);
+         buggy.left_motor(0.5f);
+
          lcd.locate(0, 0);
          lcd.printf("Real_speed: %+.2f   %+.2f\n", right_speed, left_speed);
  
          lcd.locate(0, 10);
-         lcd.printf("PID: %1.2f   %1.2f   %1.2f\n", buggy.check_kp(), buggy.check_ki(), buggy.check_kd());
+         lcd.printf("PID: %1.2f   %1.2f   %1.2f\n", buggy.check_kp(), buggy.check_ki(), right_duty);
  
          lcd.locate(0,20);
          lcd.printf("Velocity: %+.2f    %+.2f\n", encoder_right.getLinearVelocity(), encoder_left.getLinearVelocity());
          }
          
-         // call functions to control the speed and eliminate differences
-         right_duty = buggy.feedback_right(right_speed);
-         buggy.left_motor(0.5f);
          //left_duty = buggy.feedback_left(left_speed);
          }
 }
