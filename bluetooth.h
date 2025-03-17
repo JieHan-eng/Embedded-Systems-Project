@@ -35,7 +35,7 @@ public:
         while(hm10.readable()) {
             buffer = hm10.getc();
             
-            if(buffer == '\n' || buffer == '\r') { //Checks for new line or return carriage key
+            if(buffer == '\n' || buffer == '\r' || buffer == '/') { //Checks for new line or return carriage key
                 input[index] = '\0'; //Null character, to terminate array
                 run_command(input, index); //Transfer completed array to run_command to run its respective function
                 index = 0;
@@ -52,10 +52,10 @@ public:
             bt_functions();
         }
         else if(command[0] == 'z') { //Input syntax help
-            hm10.printf("Input commands: (prefix)(value)\n");
-            hm10.printf("Leave no space between the prefix and the value\n");
-            hm10.printf("The value can be anything, including decimals (if asked to input a float)\n");
-            hm10.printf("Examples: c48.1, d8, b1.895\n");
+            hm10.printf("Input commands: (prefix)(value)/\n");
+            hm10.printf("Leave no space between the prefix, value, and /\n");
+            hm10.printf("The value can be anything, including decimals (if asked for a float)\n");
+            hm10.printf("Examples: c48.1/, d8/, b1.895/\n");
         }
         else if(command[0] == 'a') { //Read values of Kp, Ki, and Kd
             read_kpid();
