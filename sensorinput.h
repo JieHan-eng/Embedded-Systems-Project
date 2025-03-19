@@ -34,6 +34,18 @@ class sensor {
         static sensor* Sensors[7];
         static int count;
 
+        static void ambient(void) {
+            ir->off();
+            for (int i = 0; i < count; i++) {
+                Sensors[i]->ambientSample = Sensors[i]->s.read();
+            }
+
+            ir->on();
+            for (int i = 0; i < count; i++) {
+                Sensors[i]->currentSample = (Sensors[i]->s.read() - Sensors[i]->ambientSample);
+            }
+        }
+        
     public:
         sensor(PinName sensor, float frequency, IR_LED& ir_control) : s(sensor), samplingFrequency(frequency){
             VDD = 5;
@@ -50,19 +62,7 @@ class sensor {
                 sampler.attach(callback(&sensor::ambient), 1/(2*samplingFrequency));
             }
         };
-
-        static void ambient(void) {
-            ir->off();
-            for (int i = 0; i < count; i++) {
-                Sensors[i]->ambientSample = Sensors[i]->s.read();
-            }
-
-            ir->on();
-            for (int i = 0; i < count; i++) {
-                Sensors[i]->currentSample = (Sensors[i]->s.read() - Sensors[i]->ambientSample) * 3.3;
-            }
-        }
-        
+      
         float getcurrentSample(void) {
             return currentSample;
         }
