@@ -4,12 +4,14 @@
 #include "mbed.h"
 #include "encoder.h"
 #include <cstdlib>
+#include "speedcontrol.h"
+#define MAX_INTEGRAL 5.5
 
 class motor {
     public:
     // Constructor
-    motor(PinName left_mode, PinName left_PWM, PinName right_mode, PinName right_PWM, PinName enable_pin, Encoder& encode_left, Encoder& encode_right): 
-     mode_left(left_mode), PWM_left(left_PWM), mode_right(right_mode), PWM_right(right_PWM), enable(enable_pin), encoder_l(encode_left), encoder_r(encode_right){
+    motor(PinName left_mode, PinName left_PWM, PinName right_mode, PinName right_PWM, PinName enable_pin, Encoder& encode_left, Encoder& encode_right, PID_control& controller): 
+     mode_left(left_mode), PWM_left(left_PWM), mode_right(right_mode), PWM_right(right_PWM), enable(enable_pin), encoder_l(encode_left), encoder_r(encode_right), control(controller){
         // Initialise the period to 0.001 seconds
         PWM_right.period(0.00004f);
         PWM_left.period(0.00004f);
@@ -21,12 +23,15 @@ class motor {
         enable = 1;
         e1_prev = 0;
         e2_prev = 0;
-        kp = 1.4;
+        kp = 1; // Kp of 1 for full battery and 1.4 for low battery. 
         kd = 0.0005;
         ki = 0.6;
         integral_1 = 0;
         integral_2 = 0;
-        filtered_derivative = 0;
+        filtered_derivative_1 = 0;
+        filtered_derivative_2 = 0;
+        right_motor(0.5f);
+        left_motor(0.5f);
     }
 
     void forward(){ // moving forwards member function
@@ -75,6 +80,7 @@ class motor {
         }
         stop();
     }
+
     void right_motor(float duty_cycle){ // member function to control right motor using potentiometer
     PWM_right.write(duty_cycle);
     }
@@ -94,92 +100,126 @@ class motor {
     }
 
     float feedback_right(float speed){
-    float dt = 0.005;
-    const float MAX_INTEGRAL = 5.5f;  // Tune this limit as necessary
-    
-    
-    // Calculate error: desired speed minus actual measured speed
-    e1 = speed - encoder_r.getLinearVelocity();
+        float dt = 0.005; 
+        
+        // Calculate error: desired speed minus actual measured speed
+        e1 = speed - encoder_r.getLinearVelocity();
 
-    // Update the integral term correctly (accumulate error)
-    integral_1 += e1 * dt * 50;
-    
+        // Update the integral term correctly (accumulate error)
+        integral_1 += e1 * dt * 50;
+        
 
-    if (integral_1 > MAX_INTEGRAL) {
-        integral_1 = MAX_INTEGRAL;
-    } else if (integral_1 < -MAX_INTEGRAL) {
-        integral_1 = -MAX_INTEGRAL;
-}
-    if (sign(speed) != sign(speed_prev)){
-        integral_1 = 0;
+        if (integral_1 > MAX_INTEGRAL) {
+            integral_1 = MAX_INTEGRAL;
+        } else if (integral_1 < -MAX_INTEGRAL) {
+            integral_1 = -MAX_INTEGRAL;
+        }
+        if (sign(speed) != sign(speed_prev_1)){
+            integral_1 = 0;
+        }
+
+        // Define a deadband threshold
+        float deadband_threshold = 0.05f; // adjust this value as needed
+        if (fabs(e1) < deadband_threshold) {
+            e1 = 0.0f;  // ignore small errors
+        }
+
+        float alpha = 0.85;
+        float derivative = (e1 - e1_prev) / dt;
+        if (fabs(e1 - e1_prev) > 0.1){
+            derivative = 0;
+        }
+        filtered_derivative_1 = alpha * filtered_derivative_1 + (1 - alpha) * derivative;
+
+        corr1 = (e1 * kp) + (integral_1 * ki) + (filtered_derivative_1 * kd);
+
+        float duty = (corr1 + 3.3) / 6.6;
+
+        // Limit the duty to the range [0, 1]
+        if (duty < 0.0f) {
+            duty = 0.0f;
+        } else if(duty > 1.0f) {
+            duty = 1.0f;
+        }
+
+        // Write the corrected PWM value
+        PWM_right.write(duty);
+        e1_prev = e1;
+        speed_prev_1 = speed;
+        return integral_1;
     }
 
-    // Define a deadband threshold
-    float deadband_threshold = 0.1f; // adjust this value as needed
-    if (fabs(e1) < deadband_threshold) {
-        e1 = 0.0f;  // ignore small errors
+    float feedback_left(float speed){
+        float dt = 0.005;   
+        
+        // Calculate error: desired speed minus actual measured speed
+        e2 = speed - encoder_l.getLinearVelocity();
+
+        // Update the integral term correctly (accumulate error)
+        integral_2 += e2 * dt * 50;
+        
+
+        if (integral_2 > MAX_INTEGRAL) {
+            integral_2 = MAX_INTEGRAL;
+        } else if (integral_2 < -MAX_INTEGRAL) {
+            integral_2 = -MAX_INTEGRAL;
+        }
+        
+        if (sign(speed) != sign(speed_prev_2)){
+            integral_2 = 0;
+        }
+
+        // Define a deadband threshold
+        float deadband_threshold = 0.05f; // adjust this value as needed
+        if (fabs(e2) < deadband_threshold) {
+            e2 = 0.0f;  // ignore small errors
+        }
+
+        float alpha = 0.85;
+        float derivative = (e2 - e2_prev) / dt;
+        if (fabs(e2 - e2_prev) > 0.1){
+            derivative = 0;
+        }
+        filtered_derivative_2 = alpha * filtered_derivative_2 + (1 - alpha) * derivative;
+
+        corr2 = (e2 * kp) + (integral_2 * ki) + (filtered_derivative_2 * kd);
+
+        float duty = (corr2 + 3.3) / 6.6;
+
+        // Limit the duty to the range [0, 1]
+        if (duty < 0.0f) {
+            duty = 0.0f;
+        } else if(duty > 1.0f) {
+            duty = 1.0f;
+        }
+
+        // Write the corrected PWM value
+        PWM_left.write(duty);
+        e2_prev = e2;
+        speed_prev_2 = speed;
+        return integral_2;
     }
 
-    float alpha = 0.85;
-    float derivative = (e1 - e1_prev) / dt;
-    if (fabs(e1 - e1_prev) > 0.1){
-        derivative = 0;
-    }
-    filtered_derivative = alpha * filtered_derivative + (1 - alpha) * derivative;
 
-    corr1 = (e1 * kp) + (integral_1 * ki) + (filtered_derivative * kd);
+    void steering(float speed){
+        float correction = control.takeValue();
+        float speed1 = speed + correction;
+        float speed2 = speed - correction;
+        // if (speed1 < -0.3){
+        //     speed1 = -0.3;
+        // }
+        // if (speed2 < -0.3){
+        //     speed2 = -0.3;
+        // }
+        // if (speed1 > (speed + 1)){
+        //     speed1 = speed + 1;
+        // }
+        // if(speed2 > (speed + 1)){
+        //     speed2 = speed + 1;
+        // }
 
-    float duty = (corr1 + 3.3) / 6.6;
-
-    // Limit the duty to the range [0, 1]
-    if (duty < 0.0f) {
-        duty = 0.0f;
-    } else if(duty > 1.0f) {
-        duty = 1.0f;
-    }
-
-    // Write the corrected PWM value
-    PWM_right.write(duty);
-    e1_prev = e1;
-    speed_prev = speed;
-    return integral_1;
-}
-
-float feedback_left(float speed){
-    float dt = 0.2;
-    e2 = speed - encoder_l.getLinearVelocity();
-
-    const float MAX_INTEGRAL = 2.5f;  // Tune this limit as necessary
-
-    if (integral_2 > MAX_INTEGRAL) {
-        integral_2 = MAX_INTEGRAL;
-    } else if (integral_2 < -MAX_INTEGRAL) {
-        integral_2 = -MAX_INTEGRAL;
-}
-
-    // Define a deadband threshold
-    float deadband_threshold = 0.02f; // adjust this value as needed
-    if (fabs(e2) <= deadband_threshold) {
-        e2 = 0.0f;
-    }
-
-    integral_2 += e2 * dt;
-    corr2 = e2 * kp + integral_2 * ki + 0.5f;
-
-    if (corr2 < 0.0f) {
-        corr2 = 0.0f;
-    } else if(corr2 > 1.0f) {
-        corr2 = 1.0f;
-    }
-    
-    PWM_left.write(corr2);
-    return corr2;
-}
-
-
-    void pid_correction(float r_s, float l_s){
-        PWM_right.write(r_s);
-        PWM_left.write(l_s);
+        feedback_left(speed1);
+        feedback_right(speed2);
     }
 
     //Functions for use in bluetooth header
@@ -204,7 +244,9 @@ float feedback_left(float speed){
     DigitalOut enable;
     Encoder& encoder_r; 
     Encoder& encoder_l;
-    float kp, kd, ki, e1, e2, corr1, corr2, integral_1, integral_2, e1_prev, e2_prev, filtered_derivative, speed_prev;
+    float kp, kd, ki, e1, e2, corr1, corr2, integral_1, integral_2, e1_prev, e2_prev, filtered_derivative_1, filtered_derivative_2, speed_prev_1, speed_prev_2;
+
+    PID_control& control;
 
     int sign(float x){
         if (x > 0){

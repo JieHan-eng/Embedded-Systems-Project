@@ -2,6 +2,7 @@
 #define BLUETOOTH_H
 #include "mbed.h"
 #include "motorcontrol.h"
+#include "speedcontrol.h"
 
 class Bluetooth{                                 
 private:                                            
@@ -11,10 +12,12 @@ private:
     char buffer;
     char input[64];
     motor& motors;
+    PID_control& pid;
+    float speed;
 
 public:
-    Bluetooth(PinName tx, PinName rx, int baud, motor& motor_class) : 
-    transfer(tx), receive(rx), baudrate(baud), hm10(tx, rx, baud), motors(motor_class), index(0) {
+    Bluetooth(PinName tx, PinName rx, int baud, motor& motor_class, PID_control& pid_class) : 
+    transfer(tx), receive(rx), baudrate(baud), hm10(tx, rx, baud), motors(motor_class), pid(pid_class), index(0), speed(0.2) {
         hm10.attach(callback(this, &Bluetooth::bt_input), Serial::RxIrq); //Attaches function that reads the characters and stores it in an array
         }
 
@@ -52,25 +55,28 @@ public:
             bt_functions();
         }
         else if(command[0] == 'z') { //Input syntax help
-            hm10.printf("Input commands: (prefix)(value)/\n");
-            hm10.printf("Leave no space between the prefix, value, and /\n");
-            hm10.printf("The value can be anything, including decimals (if asked for a float)\n");
-            hm10.printf("Examples: c48.1/, d8/, b1.895/\n");
+            hm10.printf("Input commands: (prefix)(value)\n");
+            hm10.printf("Leave no space between the prefix and the value\n");
+            hm10.printf("The value can be anything, including decimals (if asked to input a float)\n");
+            hm10.printf("Examples: c48.1, d8, b1.895\n");
         }
         else if(command[0] == 'a') { //Read values of Kp, Ki, and Kd
-            read_kpid();
+            s_read_kpid();
         }
         else if(command[0] == 'b') { //Change value of Kp
-            change_kp(char_to_float(command, size));
+            s_change_kp(char_to_float(command, size));
         }
         else if(command[0] == 'c') { //Change value of Ki
-            change_ki(char_to_float(command, size));
+            s_change_ki(char_to_float(command, size));
         }
         else if(command[0] == 'd') { //Change value of Kd
-            change_kd(char_to_float(command, size));
+            s_change_kd(char_to_float(command, size));
         }
         else if(command[0] == 'e') {
-            hm10.printf("%d\n", char_to_int(command, size));
+            read_speed();
+        }
+        else if(command[0] == 'f') {
+            change_speed(char_to_float(command, size));
         }
         else {
             hm10.printf("Invalid function, try again\n");
@@ -170,6 +176,39 @@ public:
         hm10.printf("Old Kd Value: %f\n", motors.check_kd());
         motors.edit_kd(kd);
         hm10.printf("New Kd Value: %f\n", motors.check_kd());
+    }
+
+     void s_read_kpid() { //Read values of Kp, Ki, and Kd
+        hm10.printf("Kp: %f\n", pid.check_kp());
+        hm10.printf("Ki: %f\n", pid.check_ki());
+        hm10.printf("Kd: %f\n", pid.check_kd());
+    }
+    float s_change_kp(float kp) { //Change value of Kp, showing old and new values
+        hm10.printf("Old Kp Value: %f\n", pid.check_kp());
+        pid.edit_kp(kp);
+        hm10.printf("New Kp Value: %f\n", pid.check_kp());
+    }
+    float s_change_ki(float ki) { //Change value of Ki, showing old and new values
+        hm10.printf("Old Ki Value: %f\n", pid.check_ki());
+        pid.edit_ki(ki);
+        hm10.printf("New Ki Value: %f\n", pid.check_ki());
+    }
+    float s_change_kd(float kd) { //Change value of Kd, showing old and new values
+        hm10.printf("Old Kd Value: %f\n", pid.check_kd());
+        pid.edit_kd(kd);
+        hm10.printf("New Kd Value: %f\n", pid.check_kd());
+    }
+    void read_speed() {
+        hm10.printf("Speed: %f\n", speed);
+    }
+    float change_speed(float sped) {
+        hm10.printf("Old Speed: %f\n", speed);
+        speed = sped;
+        hm10.printf("New Speed: %f\n", speed);
+
+    }
+    float return_speed() {
+        return speed;
     }
 
 };
