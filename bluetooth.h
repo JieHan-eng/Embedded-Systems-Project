@@ -14,10 +14,12 @@ private:
     motor& motors;
     PID_control& pid;
     float speed;
+    bool display_flag;
+    Ticker display_ticker;
 
 public:
     Bluetooth(PinName tx, PinName rx, int baud, motor& motor_class, PID_control& pid_class) : 
-    transfer(tx), receive(rx), baudrate(baud), hm10(tx, rx, baud), motors(motor_class), pid(pid_class), index(0), speed(0.2) {
+    transfer(tx), receive(rx), baudrate(baud), hm10(tx, rx, baud), motors(motor_class), pid(pid_class), index(0), speed(0.2), display_flag(0) {
         hm10.attach(callback(this, &Bluetooth::bt_input), Serial::RxIrq); //Attaches function that reads the characters and stores it in an array
         }
 
@@ -27,18 +29,25 @@ public:
         hm10.printf("GENERAL FUNCTIONS\n");
         hm10.printf("y: List all bluetooth functions\n");
         hm10.printf("z: Show syntax of input\n");
-        hm10.printf("\nMOTOR CONTROL FUNCTIONS\n");
+        hm10.printf("\nMOTOR CLASS FUNCTIONS\n");
         hm10.printf("a: Read Kp, Ki, and Kd\n");
         hm10.printf("b: Change the value of Kp (float)\n");
         hm10.printf("c: Change the value of Ki (float)\n");
         hm10.printf("d: Change the value of Kd (float)\n");
+        hm10.printf("\nPID CONTROL CLASS FUNCTIONS\n");
+        hm10.printf("e: Read Kp, Ki, and Kd\n");
+        hm10.printf("f: Change the value of Kp (float)\n");
+        hm10.printf("g: Change the value of Ki (float)\n");
+        hm10.printf("h: Change the value of Kd (float)\n");
+        hm10.printf("i: Read Steering Speed\n");
+        hm10.printf("j: Change the Steering Speed (float)\n");
     }
     void bt_input(void) { 
         //Function attached to Serial RX ISR, which reads the characters inputted, enters them into a buffer, and executes the run_command function
         while(hm10.readable()) {
             buffer = hm10.getc();
             
-            if(buffer == '\n' || buffer == '\r' || buffer == '/') { //Checks for new line or return carriage key
+            if(buffer == '\n' || buffer == '\r' || buffer == '/') { //Checks for new line, return carriage key, or forward slash
                 input[index] = '\0'; //Null character, to terminate array
                 run_command(input, index); //Transfer completed array to run_command to run its respective function
                 index = 0;
@@ -55,28 +64,43 @@ public:
             bt_functions();
         }
         else if(command[0] == 'z') { //Input syntax help
-            hm10.printf("Input commands: (prefix)(value)\n");
+            hm10.printf("Input commands: (prefix)(value)/\n");
             hm10.printf("Leave no space between the prefix and the value\n");
             hm10.printf("The value can be anything, including decimals (if asked to input a float)\n");
-            hm10.printf("Examples: c48.1, d8, b1.895\n");
+            hm10.printf("Examples: c48.1/, d8/, b1.895/, a/\n");
         }
         else if(command[0] == 'a') { //Read values of Kp, Ki, and Kd
-            s_read_kpid();
+            read_kpid();
         }
         else if(command[0] == 'b') { //Change value of Kp
-            s_change_kp(char_to_float(command, size));
+            change_kp(char_to_float(command, size));
         }
         else if(command[0] == 'c') { //Change value of Ki
-            s_change_ki(char_to_float(command, size));
+            change_ki(char_to_float(command, size));
         }
         else if(command[0] == 'd') { //Change value of Kd
+            change_kd(char_to_float(command, size));
+        }
+        else if(command[0] == 'e') { //Read values of Kp, Ki, and Kd
+            s_read_kpid();
+        }
+        else if(command[0] == 'f') { //Change value of Kp
+            s_change_kp(char_to_float(command, size));
+        }
+        else if(command[0] == 'g') { //Change value of Ki
+            s_change_ki(char_to_float(command, size));
+        }
+        else if(command[0] == 'h') { //Change value of Kd
             s_change_kd(char_to_float(command, size));
         }
-        else if(command[0] == 'e') {
+        else if(command[0] == 'i') {
             read_speed();
         }
-        else if(command[0] == 'f') {
+        else if(command[0] == 'j') {
             change_speed(char_to_float(command, size));
+        }
+        else if(command[0] == 'k') {
+            display_flag = !display_flag;
         }
         else {
             hm10.printf("Invalid function, try again\n");
@@ -157,6 +181,7 @@ public:
     }
     
     //Header specific functions, that affect the other classes, and change/read variables
+    //Motor Class Functions
     void read_kpid() { //Read values of Kp, Ki, and Kd
         hm10.printf("Kp: %f\n", motors.check_kp());
         hm10.printf("Ki: %f\n", motors.check_ki());
@@ -178,7 +203,8 @@ public:
         hm10.printf("New Kd Value: %f\n", motors.check_kd());
     }
 
-     void s_read_kpid() { //Read values of Kp, Ki, and Kd
+    //PID Control Class Functions
+    void s_read_kpid() { //Read values of Kp, Ki, and Kd
         hm10.printf("Kp: %f\n", pid.check_kp());
         hm10.printf("Ki: %f\n", pid.check_ki());
         hm10.printf("Kd: %f\n", pid.check_kd());
@@ -198,16 +224,15 @@ public:
         pid.edit_kd(kd);
         hm10.printf("New Kd Value: %f\n", pid.check_kd());
     }
-    void read_speed() {
+    void read_speed() { //Read speed value inputted into motor steering function, initialised at 0.2
         hm10.printf("Speed: %f\n", speed);
     }
-    float change_speed(float sped) {
+    float change_speed(float new_speed) { //Change value of speed
         hm10.printf("Old Speed: %f\n", speed);
-        speed = sped;
+        speed = new_speed;
         hm10.printf("New Speed: %f\n", speed);
-
     }
-    float return_speed() {
+    float return_speed() { //Function used as input for steering function in main.cpp
         return speed;
     }
 
