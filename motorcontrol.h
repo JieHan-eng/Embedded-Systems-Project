@@ -72,13 +72,8 @@ class motor {
     }
 
     void point_turn(){
-        target_pulse_l = encoder_r.getPulse() + 730;
-        target_pulse_r = encoder_l.getPulse() - 730;
-        while (encoder_l.getPulse() > target_pulse_r && encoder_r.getPulse() < target_pulse_l){
-            PWM_left.write(0.3f);
-            PWM_right.write(0.7f);
-        }
-        stop();
+        feedback_left(1.5);
+        feedback_right(-1.5);
     }
 
     void right_motor(float duty_cycle){ // member function to control right motor using potentiometer

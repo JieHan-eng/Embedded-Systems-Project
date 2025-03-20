@@ -62,33 +62,12 @@ int main() {
     line_follower.attach(&updateSteering, dt);
 
     while(1){
-        // state to read potentiometer values and displaying duty cycle
-        
-        // multiply voltage value to find duty cycle
-        left_duty = leftHand.getCurrentSampleNorm();
-        right_duty = rightHand.getCurrentSampleNorm();
-
- 
-        // calculate real speed of both motors
-        left_speed = (left_duty) * (5.1) - 2.55;
-        right_speed = (right_duty) * (5.1) - 2.55;
- 
-        
-
-        // call functions to control the speed and eliminate differences
-        // right_duty = buggy.feedback_right(right_speed);
-        // left_duty = buggy.feedback_left(left_speed);
-
-        lcd.locate(0, 0);
-        lcd.printf("sensors: %+.2f   %+.2f\n", s5.getcurrentSample(), s2.getcurrentSample());
- 
-        lcd.locate(0, 10);
-        lcd.printf("PID: %1.2f   %1.2f   %1.2f\n", buggy.check_kp(), left_duty, right_duty);
- 
-        lcd.locate(0,20);
-        lcd.printf("Velocity: %+.2f    %+.2f\n", encoder_right.getLinearVelocity(), encoder_left.getLinearVelocity());
-        
-
-         
+         if(bt_controller.point_turn() == 1){
+             wait(0.005);
+             while(s4.getcurrentSample() < 0.2){
+             }
+             buggy.stop();
+             bt_controller.reset_point();
+         }
         }
 }

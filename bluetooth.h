@@ -14,12 +14,12 @@ private:
     motor& motors;
     PID_control& pid;
     float speed;
-    bool display_flag;
+    bool point_flag;
     Ticker display_ticker;
 
 public:
     Bluetooth(PinName tx, PinName rx, int baud, motor& motor_class, PID_control& pid_class) : 
-    transfer(tx), receive(rx), baudrate(baud), hm10(tx, rx, baud), motors(motor_class), pid(pid_class), index(0), speed(0.2), display_flag(0) {
+    transfer(tx), receive(rx), baudrate(baud), hm10(tx, rx, baud), motors(motor_class), pid(pid_class), index(0), speed(0.2), point_flag(0) {
         hm10.attach(callback(this, &Bluetooth::bt_input), Serial::RxIrq); //Attaches function that reads the characters and stores it in an array
         }
 
@@ -99,8 +99,8 @@ public:
         else if(command[0] == 'j') {
             change_speed(char_to_float(command, size));
         }
-        else if(command[0] == 'k') {
-            display_flag = !display_flag;
+        else if(command[0] == 'k'){
+            point_turn();
         }
         else {
             hm10.printf("Invalid function, try again\n");
@@ -235,6 +235,13 @@ public:
     float return_speed() { //Function used as input for steering function in main.cpp
         return speed;
     }
-
+    bool point_turn(){
+        motors.point_turn();
+        point_flag = 1;
+        return point_flag;
+    }
+    void reset_point(){
+        point_flag = 0;
+    }
 };
 #endif
