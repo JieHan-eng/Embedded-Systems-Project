@@ -14,8 +14,13 @@ private:
     motor& motors;
     PID_control& pid;
     float speed;
-    bool point_flag;
+    int point_flag;
     Ticker display_ticker;
+
+    void set_point_flag() {
+        point_flag = 1;
+        hm10.printf("Flag: %d\n", point_flag);
+    }
 
 public:
     Bluetooth(PinName tx, PinName rx, int baud, motor& motor_class, PID_control& pid_class) : 
@@ -51,6 +56,7 @@ public:
                 input[index] = '\0'; //Null character, to terminate array
                 run_command(input, index); //Transfer completed array to run_command to run its respective function
                 index = 0;
+                input[0] = '\0';
             }
             else {
                 input[index] = buffer; //Load character onto input array
@@ -100,7 +106,10 @@ public:
             change_speed(char_to_float(command, size));
         }
         else if(command[0] == 'k'){
-            point_turn();
+            set_point_flag();
+        }
+        else if(command[0] == 'l'){
+            emergency_stop();
         }
         else {
             hm10.printf("Invalid function, try again\n");
@@ -235,13 +244,17 @@ public:
     float return_speed() { //Function used as input for steering function in main.cpp
         return speed;
     }
-    bool point_turn(){
-        motors.point_turn();
-        point_flag = 1;
+    int point_turn(){
         return point_flag;
     }
     void reset_point(){
         point_flag = 0;
+        hm10.printf("Flag: %d\n", point_flag);
+    }
+    void emergency_stop(void) {
+        reset_point();
+        change_speed(0);
+        hm10.printf("EMERGENCY STOP\n");
     }
 };
 #endif

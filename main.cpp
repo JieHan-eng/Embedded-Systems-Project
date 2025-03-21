@@ -42,7 +42,7 @@ SamplingPotentiometer rightHand(A0, 3.3, 100); // Right potentiometer
 const float value = 1.0f;
 float left_duty, right_duty;
 float left_speed, right_speed;
-
+float correction_line;
 //Create encoder object
 Encoder encoder_left(PA_13, PA_14, 0);
 Encoder encoder_right(PB_2, PB_15, 1);
@@ -52,22 +52,22 @@ motor buggy(PC_12, PC_8, PC_10, PC_9, PC_11, encoder_left, encoder_right, line_f
 Bluetooth bt_controller(PA_11, PA_12, 9600, buggy, line_follow); //Bluetooth HM10 controller
 
 void updateSteering() {
-    buggy.steering(bt_controller.return_speed());
+    if (bt_controller.point_turn() == 1){
+        buggy.point_turn();
+        if (s4.getcurrentSample() > 0.3){
+            bt_controller.reset_point();
+            buggy.stop();
+        }
+    }
+    else{
+        buggy.steering(bt_controller.return_speed());
+    }
 }
-// declare serial pin
+
 int main() {
-        
     float dt = 1.0/150;
     Ticker line_follower;
     line_follower.attach(&updateSteering, dt);
-
     while(1){
-         if(bt_controller.point_turn() == 1){
-             wait(0.005);
-             while(s4.getcurrentSample() < 0.2){
-             }
-             buggy.stop();
-             bt_controller.reset_point();
-         }
         }
 }

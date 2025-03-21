@@ -72,8 +72,8 @@ class motor {
     }
 
     void point_turn(){
-        feedback_left(1.5);
-        feedback_right(-1.5);
+        feedback_left(1);
+        feedback_right(-1);
     }
 
     void right_motor(float duty_cycle){ // member function to control right motor using potentiometer
