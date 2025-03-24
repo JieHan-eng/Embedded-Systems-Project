@@ -42,7 +42,7 @@ SamplingPotentiometer rightHand(A0, 3.3, 100); // Right potentiometer
 const float value = 1.0f;
 float left_duty, right_duty;
 float left_speed, right_speed;
-
+float correction_line;
 //Create encoder object
 Encoder encoder_left(PA_13, PA_14, 0);
 Encoder encoder_right(PB_2, PB_15, 1);
@@ -52,43 +52,24 @@ motor buggy(PC_12, PC_8, PC_10, PC_9, PC_11, encoder_left, encoder_right, line_f
 Bluetooth bt_controller(PA_11, PA_12, 9600, buggy, line_follow); //Bluetooth HM10 controller
 
 void updateSteering() {
-    buggy.steering(bt_controller.return_speed());
+    if (bt_controller.point_turn() == 1){
+        buggy.point_turn();
+        if (s4.getcurrentSample() > 0.2){
+        bt_controller.reset_point();
+        buggy.steering(0);
+        }
+
+    }
+    else{
+        buggy.steering(bt_controller.return_speed());
+    }
 }
-// declare serial pin
+
 int main() {
-        
-    float dt = 1.0/150;
+    float dt = 1.0/250;
     Ticker line_follower;
     line_follower.attach(&updateSteering, dt);
-
     while(1){
-        // state to read potentiometer values and displaying duty cycle
-        
-        // multiply voltage value to find duty cycle
-        left_duty = leftHand.getCurrentSampleNorm();
-        right_duty = rightHand.getCurrentSampleNorm();
 
- 
-        // calculate real speed of both motors
-        left_speed = (left_duty) * (5.1) - 2.55;
-        right_speed = (right_duty) * (5.1) - 2.55;
- 
-        
-
-        // call functions to control the speed and eliminate differences
-        // right_duty = buggy.feedback_right(right_speed);
-        // left_duty = buggy.feedback_left(left_speed);
-
-        lcd.locate(0, 0);
-        lcd.printf("sensors: %+.2f   %+.2f\n", s5.getcurrentSample(), s2.getcurrentSample());
- 
-        lcd.locate(0, 10);
-        lcd.printf("PID: %1.2f   %1.2f   %1.2f\n", buggy.check_kp(), left_duty, right_duty);
- 
-        lcd.locate(0,20);
-        lcd.printf("Velocity: %+.2f    %+.2f\n", encoder_right.getLinearVelocity(), encoder_left.getLinearVelocity());
-        
-
-         
         }
 }

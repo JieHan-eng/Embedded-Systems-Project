@@ -33,10 +33,10 @@ class PID_control{
 
         correction_value = (kp * current_error) + (kd * filtered_derivative) + (ki * integral);
         if (far_l.getcurrentSample() >= 0.2) {
-            correction_value -= 0.2;
+            correction_value -= 1;
         }
         if (far_r.getcurrentSample() >= 0.2){
-            correction_value += 0.2;
+            correction_value += 1;
         }
 
         prev_error = current_error;
@@ -47,9 +47,9 @@ class PID_control{
     public:
     PID_control(sensor& right_middle, sensor& left_middle, sensor& far_right, sensor& far_left)
     : right(right_middle), left(left_middle), far_r(far_right), far_l(far_left){
-        dt = 1.0/500;
-        kp = 1.2; // remember to change value
-        ki = 0.01; // remember to change value
+        dt = 1.0/750;
+        kp = 1.3; // remember to change value
+        ki = 0.0; // remember to change value
         kd = 0.000; // remember to change value
         prev_error = 0;
         previous_corr = 0;
