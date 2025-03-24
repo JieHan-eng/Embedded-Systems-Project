@@ -72,8 +72,8 @@ class motor {
     }
 
     void point_turn(){
-        feedback_left(1);
-        feedback_right(-1);
+        PWM_left.write(1.0f);
+        PWM_right.write(0);
     }
 
     void right_motor(float duty_cycle){ // member function to control right motor using potentiometer
@@ -213,8 +213,15 @@ class motor {
         //     speed2 = speed + 1;
         // }
 
-        feedback_left(speed1);
-        feedback_right(speed2);
+        
+        if (abs(encoder_l.getLinearVelocity() - speed1) > 0.2 && abs(encoder_r.getLinearVelocity() - speed2) > 0.2){
+            feedback_left(speed1);
+            feedback_right(speed2);
+        }
+        else{
+            PWM_left.write((correction+1.5)/(3) + 0.2);
+            PWM_right.write((-correction+1.5)/(3) + 0.2);
+        }
     }
 
     //Functions for use in bluetooth header

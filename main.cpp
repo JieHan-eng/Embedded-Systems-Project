@@ -54,10 +54,11 @@ Bluetooth bt_controller(PA_11, PA_12, 9600, buggy, line_follow); //Bluetooth HM1
 void updateSteering() {
     if (bt_controller.point_turn() == 1){
         buggy.point_turn();
-        if (s4.getcurrentSample() > 0.3){
-            bt_controller.reset_point();
-            buggy.stop();
+        if (s4.getcurrentSample() > 0.2){
+        bt_controller.reset_point();
+        buggy.steering(0);
         }
+
     }
     else{
         buggy.steering(bt_controller.return_speed());
@@ -65,9 +66,10 @@ void updateSteering() {
 }
 
 int main() {
-    float dt = 1.0/150;
+    float dt = 1.0/250;
     Ticker line_follower;
     line_follower.attach(&updateSteering, dt);
     while(1){
+
         }
 }

@@ -24,7 +24,7 @@ private:
 
 public:
     Bluetooth(PinName tx, PinName rx, int baud, motor& motor_class, PID_control& pid_class) : 
-    transfer(tx), receive(rx), baudrate(baud), hm10(tx, rx, baud), motors(motor_class), pid(pid_class), index(0), speed(0.2), point_flag(0) {
+    transfer(tx), receive(rx), baudrate(baud), hm10(tx, rx, baud), motors(motor_class), pid(pid_class), index(0), speed(1), point_flag(0) {
         hm10.attach(callback(this, &Bluetooth::bt_input), Serial::RxIrq); //Attaches function that reads the characters and stores it in an array
         }
 
@@ -46,6 +46,8 @@ public:
         hm10.printf("h: Change the value of Kd (float)\n");
         hm10.printf("i: Read Steering Speed\n");
         hm10.printf("j: Change the Steering Speed (float)\n");
+        hm10.printf("k: Point Turn\n");
+        hm10.printf("j: Emergency Stop\n");
     }
     void bt_input(void) { 
         //Function attached to Serial RX ISR, which reads the characters inputted, enters them into a buffer, and executes the run_command function
@@ -255,6 +257,9 @@ public:
         reset_point();
         change_speed(0);
         hm10.printf("EMERGENCY STOP\n");
+    }
+    void print(float value){
+        hm10.printf("Sensor value: %2.2f\n", value);
     }
 };
 #endif
