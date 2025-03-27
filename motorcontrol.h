@@ -5,7 +5,7 @@
 #include "encoder.h"
 #include <cstdlib>
 #include "speedcontrol.h"
-#define MAX_INTEGRAL 5.5
+#define MAX_INTEGRAL 4.5
 
 class motor {
     public:
@@ -23,13 +23,17 @@ class motor {
         enable = 1;
         e1_prev = 0;
         e2_prev = 0;
-        kp = 1; // Kp of 1 for full battery and 1.4 for low battery. 
-        kd = 0.0005;
-        ki = 0.6;
+        kp = 0.83;
+        kd = 0.014;
+        ki = 0.35;
         integral_1 = 0;
         integral_2 = 0;
         filtered_derivative_1 = 0;
         filtered_derivative_2 = 0;
+        prev_speed_l = 0;
+        prev_speed_r = 0;
+        prev_corr_1 = 0;
+        prev_corr_2 = 0;
         right_motor(0.5f);
         left_motor(0.5f);
     }
@@ -72,8 +76,8 @@ class motor {
     }
 
     void point_turn(){
-        PWM_left.write(1.0f);
-        PWM_right.write(0);
+        PWM_left.write(0.2f);
+        PWM_right.write(0.7f);
     }
 
     void right_motor(float duty_cycle){ // member function to control right motor using potentiometer
@@ -95,13 +99,14 @@ class motor {
     }
 
     float feedback_right(float speed){
-        float dt = 0.005; 
         
         // Calculate error: desired speed minus actual measured speed
         e1 = speed - encoder_r.getLinearVelocity();
 
         // Update the integral term correctly (accumulate error)
-        integral_1 += e1 * dt * 50;
+        if (fabs(e1) > 0.05){
+            integral_1 += e1 * 0.25;
+        }
         
 
         if (integral_1 > MAX_INTEGRAL) {
@@ -111,22 +116,36 @@ class motor {
         }
         if (sign(speed) != sign(speed_prev_1)){
             integral_1 = 0;
+            prev_corr_1 = 0;
         }
 
         // Define a deadband threshold
-        float deadband_threshold = 0.05f; // adjust this value as needed
+        float deadband_threshold = 0.1f; // adjust this value as needed
         if (fabs(e1) < deadband_threshold) {
             e1 = 0.0f;  // ignore small errors
         }
 
         float alpha = 0.85;
-        float derivative = (e1 - e1_prev) / dt;
-        if (fabs(e1 - e1_prev) > 0.1){
-            derivative = 0;
-        }
+        float derivative = (e1 - e1_prev);
+        // if (fabs(e1 - e1_prev) > 0.1){
+        //     derivative = 0;
+        // }
         filtered_derivative_1 = alpha * filtered_derivative_1 + (1 - alpha) * derivative;
+        float ff_gain = 0.08 + 0.01 * fabs(speed);
+        float feedforward = speed * ff_gain;
+        if (speed < encoder_r.getLinearVelocity()){
+            integral_1 *= 0.8;
+            feedforward *= 1.5;
+            feedforward = -feedforward;
+        }
+        if (fabs(speed - encoder_r.getLinearVelocity()) < 0.12){
+            feedforward = 0;
+        }
+        if (sign(speed) != sign(speed_prev_1)){
+            feedforward += 0.1 * sign(speed);
+        }
 
-        corr1 = (e1 * kp) + (integral_1 * ki) + (filtered_derivative_1 * kd);
+        corr1 = (e1 * kp) + (integral_1 * ki) + (filtered_derivative_1 * kd) + prev_corr_1 + feedforward;
 
         float duty = (corr1 + 3.3) / 6.6;
 
@@ -141,18 +160,19 @@ class motor {
         PWM_right.write(duty);
         e1_prev = e1;
         speed_prev_1 = speed;
+        prev_corr_1 = alpha * prev_corr_1 + (1 - alpha) * corr1;
         return integral_1;
     }
 
     float feedback_left(float speed){
-        float dt = 0.005;   
         
         // Calculate error: desired speed minus actual measured speed
         e2 = speed - encoder_l.getLinearVelocity();
 
         // Update the integral term correctly (accumulate error)
-        integral_2 += e2 * dt * 50;
-        
+        if (fabs(e2) > 0.1){
+            integral_2 += e2 * 0.25;
+        }
 
         if (integral_2 > MAX_INTEGRAL) {
             integral_2 = MAX_INTEGRAL;
@@ -162,22 +182,36 @@ class motor {
         
         if (sign(speed) != sign(speed_prev_2)){
             integral_2 = 0;
+            prev_corr_2 = 0;
         }
 
         // Define a deadband threshold
-        float deadband_threshold = 0.05f; // adjust this value as needed
+        float deadband_threshold = 0.1f; // adjust this value as needed
         if (fabs(e2) < deadband_threshold) {
             e2 = 0.0f;  // ignore small errors
         }
 
         float alpha = 0.85;
-        float derivative = (e2 - e2_prev) / dt;
-        if (fabs(e2 - e2_prev) > 0.1){
-            derivative = 0;
-        }
+        float derivative = (e2 - e2_prev);
+        // if (fabs(e2 - e2_prev) > 0.1){
+        //     derivative = 0;
+        // }
         filtered_derivative_2 = alpha * filtered_derivative_2 + (1 - alpha) * derivative;
+        float ff_gain = 0.08 + 0.01 * fabs(speed);
+        float feedforward = speed * ff_gain;
+        if (speed < encoder_l.getLinearVelocity()){
+            integral_2 *= 0.8;
+            feedforward *= 1.5;
+            feedforward = -feedforward;
+        }
+        if (fabs(speed - encoder_l.getLinearVelocity()) < 0.12){
+            feedforward = 0;
+        }
+        if (sign(speed) != sign(speed_prev_1)){
+            feedforward += 0.1 * sign(speed);
+        }
 
-        corr2 = (e2 * kp) + (integral_2 * ki) + (filtered_derivative_2 * kd);
+        corr2 = (e2 * kp) + (integral_2 * ki) + (filtered_derivative_2 * kd) + prev_corr_2 + feedforward;
 
         float duty = (corr2 + 3.3) / 6.6;
 
@@ -192,6 +226,7 @@ class motor {
         PWM_left.write(duty);
         e2_prev = e2;
         speed_prev_2 = speed;
+        prev_corr_2 = alpha * prev_corr_2 + (1 - alpha) * corr2;
         return integral_2;
     }
 
@@ -200,28 +235,21 @@ class motor {
         float correction = control.takeValue();
         float speed1 = speed + correction;
         float speed2 = speed - correction;
-        // if (speed1 < -0.3){
-        //     speed1 = -0.3;
-        // }
-        // if (speed2 < -0.3){
-        //     speed2 = -0.3;
-        // }
-        // if (speed1 > (speed + 1)){
-        //     speed1 = speed + 1;
-        // }
-        // if(speed2 > (speed + 1)){
-        //     speed2 = speed + 1;
-        // }
-
+       
+        bool isSlope = (abs(prev_speed_l - encoder_l.getLinearVelocity()) > 0.2 && 
+                        abs(prev_speed_r - encoder_r.getLinearVelocity()) > 0.2);
         
-        if (abs(encoder_l.getLinearVelocity() - speed1) > 0.2 && abs(encoder_r.getLinearVelocity() - speed2) > 0.2){
-            feedback_left(speed1);
-            feedback_right(speed2);
-        }
-        else{
-            PWM_left.write((correction+1.5)/(3) + 0.2);
-            PWM_right.write((-correction+1.5)/(3) + 0.2);
-        }
+        prev_speed_l = encoder_l.getLinearVelocity();
+        prev_speed_r = encoder_r.getLinearVelocity();
+
+        // if (isSlope){
+        //     feedback_left(speed1);
+        //     feedback_right(speed2);
+        // }
+        // else{
+            PWM_left.write((correction+1.5)/(3) + 0.25);
+            PWM_right.write((-correction+1.5)/(3) + 0.25);
+        // }
     }
 
     //Functions for use in bluetooth header
@@ -247,7 +275,7 @@ class motor {
     Encoder& encoder_r; 
     Encoder& encoder_l;
     float kp, kd, ki, e1, e2, corr1, corr2, integral_1, integral_2, e1_prev, e2_prev, filtered_derivative_1, filtered_derivative_2, speed_prev_1, speed_prev_2;
-
+    float prev_speed_l, prev_speed_r, prev_corr_1, prev_corr_2;
     PID_control& control;
 
     int sign(float x){

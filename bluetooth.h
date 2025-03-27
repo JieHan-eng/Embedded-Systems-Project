@@ -14,17 +14,25 @@ private:
     motor& motors;
     PID_control& pid;
     float speed;
-    int point_flag;
+    int point_flag, ticker_flag, detacher_flag;
     Ticker display_ticker;
 
     void set_point_flag() {
         point_flag = 1;
-        hm10.printf("Flag: %d\n", point_flag);
+        hm10.printf("Point Flag: %d\n", point_flag);
+    }
+    void set_ticker_flag() {
+        ticker_flag = 1;
+        hm10.printf("Ticker Flag: %d\n", ticker_flag);
+    }
+    void set_detacher_flag() {
+        detacher_flag = 1;
+        hm10.printf("Detacher Flag: %d\n", detacher_flag);
     }
 
 public:
     Bluetooth(PinName tx, PinName rx, int baud, motor& motor_class, PID_control& pid_class) : 
-    transfer(tx), receive(rx), baudrate(baud), hm10(tx, rx, baud), motors(motor_class), pid(pid_class), index(0), speed(1), point_flag(0) {
+    transfer(tx), receive(rx), baudrate(baud), hm10(tx, rx, baud), motors(motor_class), pid(pid_class), index(0), speed(1), point_flag(0), ticker_flag(0), detacher_flag(0) {
         hm10.attach(callback(this, &Bluetooth::bt_input), Serial::RxIrq); //Attaches function that reads the characters and stores it in an array
         }
 
@@ -112,6 +120,12 @@ public:
         }
         else if(command[0] == 'l'){
             emergency_stop();
+        }
+        else if(command[0] == 'm') {
+            set_ticker_flag();
+        }
+        else if(command[0] == 'n') {
+            set_detacher_flag();
         }
         else {
             hm10.printf("Invalid function, try again\n");
@@ -249,9 +263,23 @@ public:
     int point_turn(){
         return point_flag;
     }
+    int attach_ticker(){
+        return ticker_flag;
+    }
+    int detach_ticker(){
+        return detacher_flag;
+    }
     void reset_point(){
         point_flag = 0;
-        hm10.printf("Flag: %d\n", point_flag);
+        hm10.printf("Point Flag: %d\n", point_flag);
+    }
+    void reset_ticker_flag(){
+        ticker_flag = 0;
+        hm10.printf("Ticker Flag: %d\n", ticker_flag);
+    }
+    void reset_detacher_flag(){
+        detacher_flag = 0;
+        hm10.printf("Detacher Flag: %d\n", ticker_flag);
     }
     void emergency_stop(void) {
         reset_point();
