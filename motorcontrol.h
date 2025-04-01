@@ -90,10 +90,10 @@ class motor {
 
     void stop(){
         // Set duty cycle to 50%, supplying no power to the motors and letting it slow down until it stops
-        while (abs(encoder_l.getWheelRPM()) > 5 || abs(encoder_r.getWheelRPM()) > 5){
-            PWM_left.write(0.5f - 0.1*encoder_l.direction());
-            PWM_right.write(0.5f - 0.1*encoder_r.direction());
-        }
+        // while (abs(encoder_l.getWheelRPM()) > 5 || abs(encoder_r.getWheelRPM()) > 5){
+        //     PWM_left.write(0.5f - 0.1*encoder_l.direction());
+        //     PWM_right.write(0.5f - 0.1*encoder_r.direction());
+        // }
         PWM_left.write(0.5f);
         PWM_right.write(0.5f);
     }

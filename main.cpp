@@ -74,57 +74,57 @@ int main() {
     //line_follower.attach(&updateSteering, dt);
     while(1){
         //multiply voltage value to find duty cycle
-         left_duty = leftHand.getCurrentSampleNorm();
-         right_duty = rightHand.getCurrentSampleNorm();
+        //  left_duty = leftHand.getCurrentSampleNorm();
+        //  right_duty = rightHand.getCurrentSampleNorm();
  
  
-          // calculate real speed of both motors
-         left_speed = (left_duty) * (5.1) - 2.55;
-         right_speed = (right_duty) * (5.1) - 2.55;
+        //   // calculate real speed of both motors
+        //  left_speed = (left_duty) * (5.1) - 2.55;
+        //  right_speed = (right_duty) * (5.1) - 2.55;
  
-          // call functions to control the speed and eliminate differences
-          right_duty = buggy.feedback_right(right_speed);
-          left_duty = buggy.feedback_left(left_speed);
+        //   // call functions to control the speed and eliminate differences
+        //   right_duty = buggy.feedback_right(right_speed);
+        //   left_duty = buggy.feedback_left(left_speed);
  
-          lcd.locate(0, 0);
-          lcd.printf("Real_speed: %+.2f   %+.2f\n", right_speed, left_speed);
+        //   lcd.locate(0, 0);
+        //   lcd.printf("Real_speed: %+.2f   %+.2f\n", right_speed, left_speed);
  
-          lcd.locate(0, 10);
-          lcd.printf("PID: %1.2f   %1.2f   %1.2f\n", buggy.check_kp(), left_duty, right_duty);
+        //   lcd.locate(0, 10);
+        //   lcd.printf("PID: %1.2f   %1.2f   %1.2f\n", buggy.check_kp(), left_duty, right_duty);
  
-          lcd.locate(0,20);
-          lcd.printf("Velocity: %1.2f    %1.2f\n", encoder_right.getLinearVelocity(), encoder_left.getLinearVelocity());
-        lcd.locate(0, 0);
+        //   lcd.locate(0,20);
+        //   lcd.printf("Velocity: %1.2f    %1.2f\n", encoder_right.getLinearVelocity(), encoder_left.getLinearVelocity());
+        // lcd.locate(0, 0);
         //lcd.printf("%.4f %.4f %.4f %.4f %.4f", s1.getcurrentSample(), s2.getcurrentSample(), s3.getcurrentSample(), s4.getcurrentSample(), s5.getcurrentSample());
         // if (s4.getcurrentSample() < 0.1 && s1.getcurrentSample() < 0.1 && s2.getcurrentSample() < 0.1 && s3.getcurrentSample() < 0.1 && s5.getcurrentSample() < 0.1){
         //     line_follower.detach();
         //     buggy.left_motor(0.5f);
         //     buggy.right_motor(0.5f);
         // }
-        // if(bt_controller.attach_ticker() == 1) {
-        //     line_follower.attach(&updateSteering, dt);
-        //     bt_controller.reset_ticker_flag();
-        // }
-        // if(bt_controller.detach_ticker() == 1) {
-        //     line_follower.detach();
-        //     bt_controller.reset_detacher_flag();
-        //     buggy.left_motor(0.5f);
-        //     buggy.right_motor(0.5f);
-        // }
-        // while (s4.getcurrentSample() < 0.1 && s1.getcurrentSample() < 0.1 && s2.getcurrentSample() < 0.1 && s3.getcurrentSample() < 0.1 && s5.getcurrentSample() < 0.1){
-        //     stopper.start();
-        //     if (!(s4.getcurrentSample() < 0.1 && s1.getcurrentSample() < 0.1 && s2.getcurrentSample() < 0.1 && s3.getcurrentSample() < 0.1 && s5.getcurrentSample() < 0.1)){
-        //         stopper.reset();
-        //         break;
-        //     }
+        if(bt_controller.attach_ticker() == 1) {
+            line_follower.attach(&updateSteering, dt);
+            bt_controller.reset_ticker_flag();
+        }
+        if(bt_controller.detach_ticker() == 1) {
+            line_follower.detach();
+            bt_controller.reset_detacher_flag();
+            buggy.left_motor(0.5f);
+            buggy.right_motor(0.5f);
+        }
+        while (s4.getcurrentSample() < 0.08 && s1.getcurrentSample() < 0.025 && s2.getcurrentSample() < 0.07 && s3.getcurrentSample() < 0.09 && s5.getcurrentSample() < 0.09){
+            stopper.start();
+            if (!(s4.getcurrentSample() < 0.1 && s1.getcurrentSample() < 0.1 && s2.getcurrentSample() < 0.1 && s3.getcurrentSample() < 0.1 && s5.getcurrentSample() < 0.1)){
+                stopper.reset();
+                break;
+            }
             
-        //     if(stopper.read() >= 1 && (s4.getcurrentSample() < 0.1 && s1.getcurrentSample() < 0.1 && s2.getcurrentSample() < 0.1 && s3.getcurrentSample() < 0.1 && s5.getcurrentSample() < 0.1)){
-        //         line_follower.detach();
-        //         buggy.left_motor(0.5f);
-        //         buggy.right_motor(0.5f);
-        //         stopper.reset();
-        //         break;
-        //     }
-        // }
+            if(stopper.read() >= 1 && (s4.getcurrentSample() < 0.1 && s1.getcurrentSample() < 0.1 && s2.getcurrentSample() < 0.1 && s3.getcurrentSample() < 0.1 && s5.getcurrentSample() < 0.1)){
+                line_follower.detach();
+                buggy.left_motor(0.5f);
+                buggy.right_motor(0.5f);
+                stopper.reset();
+                break;
+            }
+        }
         }
 }

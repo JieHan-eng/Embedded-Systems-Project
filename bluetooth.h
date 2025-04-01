@@ -119,7 +119,7 @@ public:
             set_point_flag();
         }
         else if(command[0] == 'l'){
-            emergency_stop();
+            set_detacher_flag();
         }
         else if(command[0] == 'm') {
             set_ticker_flag();
@@ -257,6 +257,7 @@ public:
         speed = new_speed;
         hm10.printf("New Speed: %f\n", speed);
     }
+   
     float return_speed() { //Function used as input for steering function in main.cpp
         return speed;
     }
