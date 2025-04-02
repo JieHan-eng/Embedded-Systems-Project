@@ -23,7 +23,7 @@ class motor {
         enable = 1;
         e1_prev = 0;
         e2_prev = 0;
-        kp = 0.86; //0.86
+        kp = 0.89; //0.86
         kd = 0.02; //0.012
         ki = 0.45; //0.45
         integral_1 = 0;
@@ -227,7 +227,7 @@ class motor {
         // if (fabs(speed - encoder_l.getLinearVelocity()) < 0.12){
         //     feedforward = 0;
         // }
-        if (sign(speed) != sign(speed_prev_1)){
+        if (sign(speed) != sign(speed_prev_2)){
             feedforward += 0.1 * sign(speed);
         }
 
@@ -271,18 +271,19 @@ class motor {
         float speed1 = speed + correction;
         float speed2 = speed - correction;
        
-        bool isSlope = (abs(speed - encoder_l.getLinearVelocity()) > 0.25 && 
-                        abs(speed - encoder_r.getLinearVelocity()) > 0.25);
+        bool isSlope = (fabs(speed1 - encoder_l.getLinearVelocity()) < 0.28 && 
+                        fabs(speed2 - encoder_r.getLinearVelocity()) < 0.28);
         
 
-        if (isSlope){
-            feedback_left(speed1);
-            feedback_right(speed2);
-        }
-        else{
+         if (!isSlope){
             PWM_left.write((correction+1.5)/(3) + 0.25);
             PWM_right.write((-correction+1.5)/(3) + 0.25);
-        }
+             
+         }
+         else{
+            feedback_left(speed1);
+            feedback_right(speed2);
+         }
     }
 
     //Functions for use in bluetooth header
