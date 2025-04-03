@@ -38,7 +38,7 @@ private:
 
 public:
     Bluetooth(PinName tx, PinName rx, int baud, motor& motor_class, PID_control& pid_class) : 
-    transfer(tx), receive(rx), baudrate(baud), hm10(tx, rx, baud), motors(motor_class), pid(pid_class), index(0), speed(0.5), point_flag(0), ticker_flag(0), detacher_flag(0) {
+    transfer(tx), receive(rx), baudrate(baud), hm10(tx, rx, baud), motors(motor_class), pid(pid_class), index(0), speed(0.4), point_flag(0), ticker_flag(0), detacher_flag(0) {
         hm10.attach(callback(this, &Bluetooth::bt_input), Serial::RxIrq); //Attaches function that reads the characters and stores it in an array
         }
 

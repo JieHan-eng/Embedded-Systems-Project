@@ -56,7 +56,7 @@ Timer stopper;
 void updateSteering() {
     if (bt_controller.point_turn() == 1){
         buggy.point_turn();
-        if (s2.getcurrentSample() > 0.2){
+        if (s2.getcurrentSample() > 0.17){
         bt_controller.reset_point();
         buggy.steering(0);
         }

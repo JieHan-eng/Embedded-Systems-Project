@@ -76,8 +76,8 @@ class motor {
     }
 
     void point_turn(){
-        PWM_left.write(0.2f);
-        PWM_right.write(0.7f);
+        PWM_left.write(0.25f);
+        PWM_right.write(0.65f);
     }
 
     void right_motor(float duty_cycle){ // member function to control right motor using potentiometer
@@ -267,8 +267,8 @@ class motor {
 
 
     void steering(float speed){
-        float previousSpeedLeft = 0.0f;
-        float previousSpeedRight = 0.0f;
+        static float previousSpeedLeft = 0.0f;
+        static float previousSpeedRight = 0.0f;
         
         float correction = control.takeValue();
         float speed1 = speed + 0.5 * correction;//try to make a coefficient of the correction to reduce it
@@ -283,28 +283,41 @@ class motor {
         previousSpeedRight = encoder_r.getLinearVelocity();
     
         // Define a small acceleration threshold (tune this value as needed)
-        float accelerationThreshold = 0.05f;
+        float accelerationThreshold = 0.01f;
     
         // Only consider applying slope correction when the speed is stable (i.e., low acceleration)
         bool stable = (accLeft < accelerationThreshold && accRight < accelerationThreshold);
     
         bool isSlope = false;
+        bool isSlope_down = false;
+
         if (stable){
-        isSlope = (fabs(0.6 - encoder_l.getLinearVelocity()) > 0.1 && 
-                        fabs(0.6 - encoder_r.getLinearVelocity()) > 0.1 &&
-                        fabs(encoder_l.getLinearVelocity() - encoder_l.getLinearVelocity()) < 0.1 &&
+        isSlope = (0.5 - encoder_l.getLinearVelocity() > 0.1 && 
+                        0.5 - encoder_r.getLinearVelocity() > 0.1 &&
+                        fabs(encoder_l.getLinearVelocity() - encoder_r.getLinearVelocity()) < 0.15 &&
                         encoder_l.getLinearVelocity() > 0);
         }
+        // if (stable){
+        //     isSlope_down = (0.5 - encoder_l.getLinearVelocity() < 0.1 && 
+        //                 0.5 - encoder_r.getLinearVelocity() < 0.1 &&
+        //                 fabs(encoder_l.getLinearVelocity() - encoder_r.getLinearVelocity()) < 0.15 &&
+        //                 encoder_l.getLinearVelocity() > 0);
+        // }
 
-          if (!isSlope){
-            PWM_left.write((correction+1.5)/(3) + 0.25);
-            PWM_right.write((-correction+1.5)/(3) + 0.25);
+           if (!isSlope){
+            PWM_left.write((correction+1.5)/(3) + 0.2);
+            PWM_right.write((-correction+1.5)/(3) + 0.2);
              
          }
-          else{
-             feedback_left(0.6);
-             feedback_right(0.6);
-           }
+        //    else if{
+        //     PWM_left.write((correction+1.5)/(3) + 0.3);//
+        //     PWM_right.write((-correction+1.5)/(3) + 0.3);//;feedback_right(0.6);
+        //     }
+
+           else{
+            PWM_left.write((correction+1.5)/(3) + 0.3);//
+            PWM_right.write((-correction+1.5)/(3) + 0.3);//;feedback_right(0.6);
+            }
     }
 
     //Functions for use in bluetooth header

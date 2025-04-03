@@ -32,11 +32,11 @@ class PID_control{
         filtered_derivative = alpha * filtered_derivative + (1 - alpha) * derivative;
 
         correction_value = (kp * current_error) + (kd * filtered_derivative) + (ki * integral);
-        if (far_l.getcurrentSample() >= 0.2) {
-            correction_value -= 2;// the value used to be 1.5, however, the left-turning seems not good as the right one
+        if (far_l.getcurrentSample() >= 0.17) {
+            correction_value -= 3;// the value used to be 1.5, however, the left-turning seems not good as the right one
         }
         if (far_r.getcurrentSample() >= 0.2){
-            correction_value += 1.5;
+            correction_value += 2;
         }
 
         prev_error = current_error;
