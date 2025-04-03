@@ -70,6 +70,7 @@ void updateSteering() {
 int main() {
     float dt = 1.0/350;
     Ticker line_follower;
+    int* pointTurnPtr = bt_controller.getPointTurnPtr();
     //line_follower.attach(&updateSteering, dt);
     while(1){
         //multiply voltage value to find duty cycle
@@ -110,16 +111,16 @@ int main() {
             buggy.left_motor(0.5f);
             buggy.right_motor(0.5f);
         }
-        if (s4.getcurrentSample() < 0.1 && s1.getcurrentSample() < 0.1 && s2.getcurrentSample() < 0.1 && s3.getcurrentSample() < 0.1 && s5.getcurrentSample() < 0.1 && stopper.read() == 0){
+        if (*pointTurnPtr == 0 && s4.getcurrentSample() < 0.1 && s1.getcurrentSample() < 0.1 && s2.getcurrentSample() < 0.1 && s3.getcurrentSample() < 0.1 && s5.getcurrentSample() < 0.1 && stopper.read() == 0){
             stopper.start(); 
         }
 
-        if (s4.getcurrentSample() > 0.1 || s1.getcurrentSample() > 0.1 || s2.getcurrentSample() > 0.1 || s3.getcurrentSample() > 0.1 || s5.getcurrentSample() > 0.1){
+        if (*pointTurnPtr == 0 && s4.getcurrentSample() > 0.1 || s1.getcurrentSample() > 0.1 || s2.getcurrentSample() > 0.1 || s3.getcurrentSample() > 0.1 || s5.getcurrentSample() > 0.1){
             stopper.reset();
             stopper.stop();
         }
             
-        if(stopper.read() >= 0.01 && (s4.getcurrentSample() < 0.1 && s1.getcurrentSample() < 0.1 && s2.getcurrentSample() < 0.1 && s3.getcurrentSample() < 0.1 && s5.getcurrentSample() < 0.1)){
+        if(stopper.read() >= 0.01 && *pointTurnPtr == 0 && (s4.getcurrentSample() < 0.1 && s1.getcurrentSample() < 0.1 && s2.getcurrentSample() < 0.1 && s3.getcurrentSample() < 0.1 && s5.getcurrentSample() < 0.1)){
             line_follower.detach();
             buggy.left_motor(0.5f);
             buggy.right_motor(0.5f);

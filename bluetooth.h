@@ -3,6 +3,12 @@
 #include "mbed.h"
 #include "motorcontrol.h"
 #include "speedcontrol.h"
+#include "encoder.h"
+
+
+
+extern Encoder encoder_left;
+extern Encoder encoder_right;
 
 class Bluetooth{                                 
 private:                                            
@@ -126,6 +132,9 @@ public:
         }
         else if(command[0] == 'n') {
             set_detacher_flag();
+        }
+        else if(command[0] == 'v') { // Send linear velocity data
+            send_velocity();
         }
         else {
             hm10.printf("Invalid function, try again\n");
@@ -264,6 +273,9 @@ public:
     int point_turn(){
         return point_flag;
     }
+    int* getPointTurnPtr() {
+        return &point_flag;
+    }//return the point flag
     int attach_ticker(){
         return ticker_flag;
     }
@@ -289,6 +301,11 @@ public:
     }
     void print(float value){
         hm10.printf("Sensor value: %2.2f\n", value);
+    }
+    void send_velocity() {
+        float leftSpeed = encoder_left.getLinearVelocity();
+        float rightSpeed = encoder_right.getLinearVelocity();
+        hm10.printf("Left Speed: %2.2f, Right Speed: %2.2f\n", leftSpeed, rightSpeed);
     }
 };
 #endif

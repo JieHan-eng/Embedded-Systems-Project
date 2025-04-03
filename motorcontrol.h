@@ -267,23 +267,44 @@ class motor {
 
 
     void steering(float speed){
-        float correction = control.takeValue();
-        float speed1 = speed + correction;
-        float speed2 = speed - correction;
-       
-        bool isSlope = (fabs(speed1 - encoder_l.getLinearVelocity()) < 0.28 && 
-                        fabs(speed2 - encoder_r.getLinearVelocity()) < 0.28);
+        float previousSpeedLeft = 0.0f;
+        float previousSpeedRight = 0.0f;
         
+        float correction = control.takeValue();
+        float speed1 = speed + 0.5 * correction;//try to make a coefficient of the correction to reduce it
+        float speed2 = speed - 0.5 * correction;
+    
+        // Calculate acceleration (rate of change) for both wheels
+        float accLeft = fabs(encoder_l.getLinearVelocity() - previousSpeedLeft);
+        float accRight = fabs(encoder_r.getLinearVelocity() - previousSpeedRight);
+    
+        // Update previous speed values for the next iteration
+        previousSpeedLeft = encoder_l.getLinearVelocity();
+        previousSpeedRight = encoder_r.getLinearVelocity();
+    
+        // Define a small acceleration threshold (tune this value as needed)
+        float accelerationThreshold = 0.05f;
+    
+        // Only consider applying slope correction when the speed is stable (i.e., low acceleration)
+        bool stable = (accLeft < accelerationThreshold && accRight < accelerationThreshold);
+    
+        bool isSlope = false;
+        if (stable){
+        isSlope = (fabs(0.6 - encoder_l.getLinearVelocity()) > 0.1 && 
+                        fabs(0.6 - encoder_r.getLinearVelocity()) > 0.1 &&
+                        fabs(encoder_l.getLinearVelocity() - encoder_l.getLinearVelocity()) < 0.1 &&
+                        encoder_l.getLinearVelocity() > 0);
+        }
 
-         if (!isSlope){
+          if (!isSlope){
             PWM_left.write((correction+1.5)/(3) + 0.25);
             PWM_right.write((-correction+1.5)/(3) + 0.25);
              
          }
-         else{
-            feedback_left(speed1);
-            feedback_right(speed2);
-         }
+          else{
+             feedback_left(0.6);
+             feedback_right(0.6);
+           }
     }
 
     //Functions for use in bluetooth header
