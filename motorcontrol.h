@@ -286,37 +286,39 @@ class motor {
         float accelerationThreshold = 0.01f;
     
         // Only consider applying slope correction when the speed is stable (i.e., low acceleration)
-        bool stable = (accLeft < accelerationThreshold && accRight < accelerationThreshold);
-    
-        bool isSlope = false;
+        bool stable_up = (accLeft < accelerationThreshold && accRight < accelerationThreshold);
+        bool stable_down = (accLeft < accelerationThreshold && accRight < accelerationThreshold);
+
+        bool isSlope_up = false;
         bool isSlope_down = false;
 
-        if (stable){
-        isSlope = (0.5 - encoder_l.getLinearVelocity() > 0.1 && 
+        if (stable_up){
+        isSlope_up = (0.5 - encoder_l.getLinearVelocity() > 0.1 && 
                         0.5 - encoder_r.getLinearVelocity() > 0.1 &&
                         fabs(encoder_l.getLinearVelocity() - encoder_r.getLinearVelocity()) < 0.15 &&
                         encoder_l.getLinearVelocity() > 0);
         }
-        // if (stable){
-        //     isSlope_down = (0.5 - encoder_l.getLinearVelocity() < 0.1 && 
-        //                 0.5 - encoder_r.getLinearVelocity() < 0.1 &&
-        //                 fabs(encoder_l.getLinearVelocity() - encoder_r.getLinearVelocity()) < 0.15 &&
-        //                 encoder_l.getLinearVelocity() > 0);
-        // }
+        if (stable_down){
+            isSlope_down = (0.5 - encoder_l.getLinearVelocity() < 0.1 && 
+                        0.5 - encoder_r.getLinearVelocity() < 0.1 &&
+                        fabs(encoder_l.getLinearVelocity() - encoder_r.getLinearVelocity()) < 0.15 &&
+                        encoder_l.getLinearVelocity() > 0);
+        }
 
-           if (!isSlope){
+           if (!isSlope_up || !isSlope_down){
             PWM_left.write((correction+1.5)/(3) + 0.2);
-            PWM_right.write((-correction+1.5)/(3) + 0.2);
-             
+            PWM_right.write((-correction+1.5)/(3) + 0.2);  
          }
-        //    else if{
-        //     PWM_left.write((correction+1.5)/(3) + 0.3);//
-        //     PWM_right.write((-correction+1.5)/(3) + 0.3);//;feedback_right(0.6);
-        //     }
+            
 
-           else{
+           else if (isSlope_up){
             PWM_left.write((correction+1.5)/(3) + 0.3);//
             PWM_right.write((-correction+1.5)/(3) + 0.3);//;feedback_right(0.6);
+            }
+
+           else if (isSlope_down){
+            PWM_left.write((correction+1.5)/(3) + 0.1);//
+            PWM_right.write((-correction+1.5)/(3) + 0.1);//;feedback_right(0.6);
             }
     }
 
