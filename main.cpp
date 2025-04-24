@@ -35,8 +35,8 @@ InterruptIn up(A2);
 LED redLED(D5), blueLED(D8), greenLED(D9);
 
 // declare potentiometer objects
-SamplingPotentiometer leftHand(A1, 3.3, 100); // Left potentiometer
-SamplingPotentiometer rightHand(A0, 3.3, 100); // Right potentiometer
+SamplingPotentiometer leftHand(A0, 3.3, 100); // Left potentiometer
+SamplingPotentiometer rightHand(A1, 3.3, 100); // Right potentiometer
 
 // declare variables
 const float value = 1.0f;
@@ -63,17 +63,17 @@ void updateSteering() {
 
     }
     else{
-        buggy.steering(bt_controller.return_speed());
+        buggy.steering(1);
     }
 }
 
 int main() {
-    float dt = 1.0/350;
+    float dt = 1.0/250;
     Ticker line_follower;
     int* pointTurnPtr = bt_controller.getPointTurnPtr();
     //line_follower.attach(&updateSteering, dt);
     while(1){
-        //multiply voltage value to find duty cycle
+        // //multiply voltage value to find duty cycle
         //  left_duty = leftHand.getCurrentSampleNorm();
         //  right_duty = rightHand.getCurrentSampleNorm();
  
@@ -101,32 +101,32 @@ int main() {
         //     buggy.left_motor(0.5f);
         //     buggy.right_motor(0.5f);
         // }
-        if(bt_controller.attach_ticker() == 1) {
-            line_follower.attach(&updateSteering, dt);
-            bt_controller.reset_ticker_flag();
-        }
-        if(bt_controller.detach_ticker() == 1) {
-            line_follower.detach();
-            bt_controller.reset_detacher_flag();
-            buggy.left_motor(0.5f);
-            buggy.right_motor(0.5f);
-        }
-        if (*pointTurnPtr == 0 && s4.getcurrentSample() < 0.1 && s1.getcurrentSample() < 0.1 && s2.getcurrentSample() < 0.1 && s3.getcurrentSample() < 0.1 && s5.getcurrentSample() < 0.1 && stopper.read() == 0){
-            stopper.start(); 
-        }
+        // if(bt_controller.attach_ticker() == 1) {
+        //     line_follower.attach(&updateSteering, dt);
+        //     bt_controller.reset_ticker_flag();
+        // }
+        // if(bt_controller.detach_ticker() == 1) {
+        //     line_follower.detach();
+        //     bt_controller.reset_detacher_flag();
+        //     buggy.left_motor(0.5f);
+        //     buggy.right_motor(0.5f);
+        // }
+        // if (*pointTurnPtr == 0 && s4.getcurrentSample() < 0.1 && s1.getcurrentSample() < 0.1 && s2.getcurrentSample() < 0.1 && s3.getcurrentSample() < 0.1 && s5.getcurrentSample() < 0.1 && stopper.read() == 0){
+        //     stopper.start(); 
+        // }
 
-        if (*pointTurnPtr == 0 && s4.getcurrentSample() > 0.1 || s1.getcurrentSample() > 0.1 || s2.getcurrentSample() > 0.1 || s3.getcurrentSample() > 0.1 || s5.getcurrentSample() > 0.1){
-            stopper.reset();
-            stopper.stop();
-        }
+        // if (*pointTurnPtr == 0 && s4.getcurrentSample() > 0.1 || s1.getcurrentSample() > 0.1 || s2.getcurrentSample() > 0.1 || s3.getcurrentSample() > 0.1 || s5.getcurrentSample() > 0.1){
+        //     stopper.reset();
+        //     stopper.stop();
+        // }
             
-        if(stopper.read() >= 0.01 && *pointTurnPtr == 0 && (s4.getcurrentSample() < 0.1 && s1.getcurrentSample() < 0.1 && s2.getcurrentSample() < 0.1 && s3.getcurrentSample() < 0.1 && s5.getcurrentSample() < 0.1)){
-            line_follower.detach();
-            buggy.left_motor(0.5f);
-            buggy.right_motor(0.5f);
-            stopper.reset();
-            stopper.stop();
-        }
+        // if(stopper.read() >= 0.01 && *pointTurnPtr == 0 && (s4.getcurrentSample() < 0.1 && s1.getcurrentSample() < 0.1 && s2.getcurrentSample() < 0.1 && s3.getcurrentSample() < 0.1 && s5.getcurrentSample() < 0.1)){
+        //     line_follower.detach();
+        //     buggy.left_motor(0.5f);
+        //     buggy.right_motor(0.5f);
+        //     stopper.reset();
+        //     stopper.stop();
+        // }
     }
 }
 

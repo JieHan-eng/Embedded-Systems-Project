@@ -33,10 +33,10 @@ class PID_control{
 
         correction_value = (kp * current_error) + (kd * filtered_derivative) + (ki * integral);
         if (far_l.getcurrentSample() >= 0.17) {
-            correction_value -= 3;// the value used to be 1.5, however, the left-turning seems not good as the right one
+            correction_value = -1;// the value used to be 1.5, however, the left-turning seems not good as the right one
         }
         if (far_r.getcurrentSample() >= 0.2){
-            correction_value += 2;
+            correction_value = 1;
         }
 
         prev_error = current_error;
@@ -48,9 +48,9 @@ class PID_control{
     PID_control(sensor& right_middle, sensor& left_middle, sensor& far_right, sensor& far_left)
     : right(right_middle), left(left_middle), far_r(far_right), far_l(far_left){
         dt = 1.0/750;
-        kp = 1.95; // remember to change  2.1
+        kp = 1.2; // remember to change  2.1
         ki = 0.0; // remember to change value 0.0
-        kd = 0.0002; // remember to change value 0.0001
+        kd = 0.000; // remember to change value 0.0002
         prev_error = 0;
         previous_corr = 0;
         integral = 0;
@@ -58,7 +58,7 @@ class PID_control{
         ticker.attach(callback(this, &PID_control :: calculateCorrection), dt);
     }
 
-    float takeValue(){
+float takeValue(){
         return correction_value;
     }
 
